@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import type { ContextKey, RingKey } from '@/lib/panel-data'
 import { stepInward, waitingCount } from '@/lib/candidates'
 import { TIMING } from '@/lib/motion'
+import { decodeShare } from '@/lib/share'
 import {
   CONTEXTS,
   ENTITIES,
@@ -31,6 +32,7 @@ import { FitToWidth } from './fit-to-width'
 import { LegendPanel } from './legend-panel'
 import { Outcome } from './outcome'
 import { ActionBar } from './action-bar'
+import { CopyLinkButton } from './copy-link'
 import { RingField } from './ring-field'
 import { UndoBar } from './undo-bar'
 
@@ -41,10 +43,14 @@ const SWITCH_DURATION = TIMING.travel + TIMING.travelStagger * (ENTITIES.length 
 
 const entityName = (e: Entity | undefined) => (e ? (e.kind === 'person' ? e.person.name : e.party.name) : '')
 
-export function PermissionScreen() {
+function restoredArrangement(share: string | null) {
+  return decodeShare(share) ?? { context: 'normal' as const, policies: initialPolicies() }
+}
+
+export function PermissionScreen({ share = null }: { share?: string | null }) {
   const router = useRouter()
-  const [context, setContext] = useState<ContextKey>('normal')
-  const [policies, setPolicies] = useState<Policies>(initialPolicies)
+  const [context, setContext] = useState<ContextKey>(() => restoredArrangement(share).context)
+  const [policies, setPolicies] = useState<Policies>(() => restoredArrangement(share).policies)
   const [expiries, setExpiries] = useState<Record<string, Expiry>>({})
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [motion, setMotion] = useState<'drop' | 'switch'>('drop')
@@ -126,7 +132,8 @@ export function PermissionScreen() {
             <p className="text-[13px] leading-[18px] text-muted-foreground">Each face sized by interview hours a week</p>
           </div>
           <div className="flex flex-col items-end gap-1">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              <CopyLinkButton context={context} policies={policies} />
               <ContextSwitch value={context} onChange={switchContext} />
               <ThemeSwitch />
             </div>

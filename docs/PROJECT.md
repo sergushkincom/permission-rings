@@ -1,0 +1,9 @@
+# Project
+
+## What is done
+
+- A hiring manager can see who an interview scheduler may book. People sit on three rings — any time, in open hours, ask first — and parties outside the company can also be not bookable. Three weeks (a normal week, a release week, a hiring sprint) each keep their own arrangement.
+- Drag a face inward or outward and it follows the pointer, then snaps to the nearest ring. The counters and the estimate for a four-person loop update as it moves. People who set their own ring stay put. A ring can end this week or the week after, and an undo toast puts a change back.
+- The loop screen shows one candidate's interviews and the scheduler's plan in time. The underlined words in that plan are choices.
+- The page follows the system theme, with a system / light / dark switch.
+- A specific arrangement is shareable. The open week, and the ring each person and outside party is on in every week, are packed into a short `r` query parameter. Opening that link restores the arrangement. A missing or invalid parameter is ignored and the built-in arrangement is shown. Moving someone, or switching week, updates the address bar with `replaceState`, so the back button is left alone. Copy link copies the URL and the button says Copied for a moment.
