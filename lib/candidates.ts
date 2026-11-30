@@ -85,8 +85,22 @@ export function waitingCount(policies: Policies, context: ContextKey) {
   return candidateStates(policies, context).filter((c) => c.state === 'waiting').length
 }
 
+export function waitMeasure(days: number) {
+  if (days < 2) return { value: Math.round(days * 24), unit: 'h' }
+  return { value: Math.round(days), unit: 'days' }
+}
+
 export function formatWait(days: number) {
-  return days < 2 ? `${Math.round(days * 24)} h` : `${Math.round(days)} days`
+  const { value, unit } = waitMeasure(days)
+  return `${value} ${unit}`
+}
+
+/** This wait as a fraction of the longest current wait, clamped to 0–1. */
+export function waitShare(days: number, longest: number) {
+  if (!(longest > 0)) return 0
+  const share = days / longest
+  if (share <= 0) return 0
+  return share >= 1 ? 1 : share
 }
 
 /** The one person whose move inward would unblock the most waiting candidates. */

@@ -9,6 +9,8 @@ import {
   candidateStates,
   formatWait,
   stepInward,
+  waitMeasure,
+  waitShare,
   waitingCount,
   type CandidateState,
 } from './candidates'
@@ -111,6 +113,26 @@ describe('formatWait', () => {
     const waiting = candidateStates(initialPolicies(), 'normal').filter((row) => row.state === 'waiting')
     const longest = Math.max(...waiting.map((row) => row.waitDays))
     assert.equal(formatWait(longest), '9 days')
+    assert.deepEqual(waitMeasure(longest), { value: 9, unit: 'days' })
+  })
+})
+
+describe('waitShare', () => {
+  it('compares each seeded wait with the longest one', () => {
+    const waiting = candidateStates(initialPolicies(), 'normal').filter((row) => row.state === 'waiting')
+    const longest = Math.max(...waiting.map((row) => row.waitDays))
+    const share = (id: string) => waitShare(waiting.find((row) => row.id === id)?.waitDays ?? 0, longest)
+    assert.equal(share('c3'), 1)
+    assert.equal(share('c2'), 4 / 9)
+    assert.equal(share('c4'), 2 / 9)
+    assert.ok(Math.abs(share('c1') - 31 / 24 / 9) < 1e-12)
+  })
+
+  it('clamps a missing, empty, or longer wait', () => {
+    assert.equal(waitShare(1, 0), 0)
+    assert.equal(waitShare(0, 9), 0)
+    assert.equal(waitShare(-2, 9), 0)
+    assert.equal(waitShare(12, 9), 1)
   })
 })
 
