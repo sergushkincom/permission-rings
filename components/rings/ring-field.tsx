@@ -1,27 +1,36 @@
 'use client'
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
 import { Briefcase, ClipboardCheck, UserPlus } from 'lucide-react'
 import type { ContextKey, OutsideKind, RingKey } from '@/lib/panel-data'
 import {
   CENTER,
   ENTITIES,
   FIELD,
-  OUTSIDE_RADIUS,
+  OUTSIDE_RINGS,
   PERSON_RINGS,
   RING_LABEL,
   RING_LABEL_ANGLE,
   RING_RADIUS,
   entityRadius,
   initials,
-  nearestRing,
   polar,
   type Entity,
   type Expiry,
   type Policies,
 } from '@/lib/rings'
 import { EASE_SETTLE, TIMING, useReducedMotion } from '@/lib/motion'
+import { PERSON_DROP, faceHitSlop, heldRing, outsideTarget } from '@/lib/touch-drop'
 import { cn } from '@/lib/utils'
+import { DropPreview } from './drop-preview'
 
 const TOOLTIP_HEIGHT = 28
 const TOOLTIP_INSET = 8
@@ -65,6 +74,7 @@ const LABEL_TONE: Record<'any' | 'hours' | 'ask', string> = {
 }
 
 type DragState = { id: string; x: number; y: number; ring: RingKey; valid: boolean }
+type Tip = { id: string; source: 'mouse' | 'keyboard' | 'touch' }
 
 type RingFieldProps = {
   context: ContextKey
@@ -104,10 +114,46 @@ export function RingField({
   const fieldRef = useRef<HTMLDivElement>(null)
   const pressRef = useRef<{ id: string; x: number; y: number; offsetX: number; offsetY: number } | null>(null)
   const draggedRef = useRef(false)
+  const dragRef = useRef<DragState | null>(null)
+  const frameRef = useRef(0)
+  const pointerTypeRef = useRef<string>('mouse')
+  const pointedRef = useRef(false)
   const [drag, setDrag] = useState<DragState | null>(null)
   const [land, setLand] = useState<Land | null>(null)
-  const [hoverId, setHoverId] = useState<string | null>(null)
+  const [tip, setTip] = useState<Tip | null>(null)
+  const [scale, setScale] = useState(1)
   const [rejectCount, setRejectCount] = useState(0)
+
+  useLayoutEffect(() => {
+    const el = fieldRef.current
+    if (!el) return
+    const measure = () => {
+      const width = el.getBoundingClientRect().width
+      const next = width > 0 ? width / FIELD : 1
+      setScale((prev) => (Math.abs(prev - next) < 0.01 ? prev : next))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  // The field is scaled with a CSS transform (FitToWidth). Some browsers then
+  // ignore touch-action on the face and start a scroll, which cancels the pointer.
+  // Blocking touchmove while a finger is down keeps the drag. touch-action: none
+  // on the face is what stops the scroll when the browser honours it.
+  useEffect(() => {
+    const el = fieldRef.current
+    if (!el) return
+    const stopScroll = (event: TouchEvent) => {
+      if (pressRef.current) event.preventDefault()
+    }
+    el.addEventListener('touchmove', stopScroll, { passive: false })
+    return () => {
+      el.removeEventListener('touchmove', stopScroll)
+      if (frameRef.current) cancelAnimationFrame(frameRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     if (!land) return
@@ -125,8 +171,18 @@ export function RingField({
     return { x: (e.clientX - rect.left) / scale, y: (e.clientY - rect.top) / scale }
   }
 
+  function publishDrag(next: DragState | null) {
+    dragRef.current = next
+    if (frameRef.current) return
+    frameRef.current = requestAnimationFrame(() => {
+      frameRef.current = 0
+      setDrag(dragRef.current)
+    })
+  }
+
   function handlePointerDown(e: ReactPointerEvent<HTMLButtonElement>, entity: Entity) {
     if (e.button !== 0 || locked.has(entity.id)) return
+    pointerTypeRef.current = e.pointerType
     e.currentTarget.setPointerCapture(e.pointerId)
     const pointer = toField(e)
     const origin = polar(entity.angle, entityRadius(entity, policies[entity.id][context]))
@@ -144,24 +200,38 @@ export function RingField({
     const press = pressRef.current
     if (!press || press.id !== entity.id) return
     if (!draggedRef.current && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 8) return
-    if (!draggedRef.current) setLand((current) => (current?.id === entity.id ? null : current))
+    if (!draggedRef.current) {
+      setLand((current) => (current?.id === entity.id ? null : current))
+      setTip((current) => (current?.id === entity.id ? null : current))
+    }
     draggedRef.current = true
     const pointer = toField(e)
-    const p = { x: pointer.x - press.offsetX, y: pointer.y - press.offsetY }
-    const distance = Math.hypot(p.x - CENTER, p.y - CENTER)
-    if (entity.kind === 'person') {
-      setDrag({ id: entity.id, ...p, ring: nearestRing(distance, PERSON_RINGS), valid: true })
-    } else if (distance < RING_RADIUS.ask + 14) {
-      setDrag({ id: entity.id, ...p, ring: nearestRing(distance, PERSON_RINGS), valid: false })
-    } else {
-      const ring: RingKey = distance < (OUTSIDE_RADIUS.ask + OUTSIDE_RADIUS.none) / 2 ? 'ask' : 'none'
-      setDrag({ id: entity.id, ...p, ring, valid: true })
+    const point = { x: pointer.x - press.offsetX, y: pointer.y - press.offsetY }
+    const distance = Math.hypot(point.x - CENTER, point.y - CENTER)
+    const previous = dragRef.current?.id === entity.id ? dragRef.current.ring : null
+    const next: DragState =
+      entity.kind === 'person'
+        ? { id: entity.id, ...point, ring: heldRing(distance, previous, PERSON_DROP), valid: true }
+        : { id: entity.id, ...point, ...outsideTarget(distance, previous) }
+    // Paint this frame. The first sample is committed with the tooltip clear so
+    // the face does not snap home; later samples share one animation frame.
+    e.currentTarget.style.translate = `${point.x - entity.size / 2}px ${point.y - entity.size / 2}px`
+    if (!dragRef.current) {
+      dragRef.current = next
+      setDrag(next)
+      return
     }
+    publishDrag(next)
   }
 
   function handlePointerUp(entity: Entity) {
-    const current = drag
+    const current = dragRef.current
     pressRef.current = null
+    if (frameRef.current) {
+      cancelAnimationFrame(frameRef.current)
+      frameRef.current = 0
+    }
+    dragRef.current = null
     setDrag(null)
     if (!current || current.id !== entity.id) return
     if (current.valid) onDrop(entity.id, current.ring)
@@ -180,7 +250,33 @@ export function RingField({
   function handleCancel() {
     pressRef.current = null
     draggedRef.current = false
+    if (frameRef.current) {
+      cancelAnimationFrame(frameRef.current)
+      frameRef.current = 0
+    }
+    dragRef.current = null
     setDrag(null)
+  }
+
+  function handleKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>, entity: Entity) {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      setTip((current) => (current?.id === entity.id ? null : current))
+      onSelect(null)
+      return
+    }
+    if (locked.has(entity.id)) return
+    const options = entity.kind === 'person' ? PERSON_RINGS : OUTSIDE_RINGS
+    const index = options.indexOf(policies[entity.id][context])
+    if (index < 0) return
+    let next = index
+    if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') next = Math.max(0, index - 1)
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = Math.min(options.length - 1, index + 1)
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = options.length - 1
+    else return
+    event.preventDefault()
+    if (next !== index) onDrop(entity.id, options[next])
   }
 
   function handleClick(id: string) {
@@ -194,7 +290,7 @@ export function RingField({
   const draggedEntity = drag ? ENTITIES.find((e) => e.id === drag.id) : undefined
   const highlightRing = drag && (draggedEntity?.kind === 'person' || !drag.valid) ? drag.ring : null
 
-  const hovered = hoverId && !drag ? ENTITIES.find((e) => e.id === hoverId) : undefined
+  const hovered = tip && !drag ? ENTITIES.find((e) => e.id === tip.id) : undefined
   const hoveredPos = hovered ? polar(hovered.angle, entityRadius(hovered, policies[hovered.id][context])) : null
   const tooltipBelow = !!hovered && !!hoveredPos && hoveredPos.y - hovered.size / 2 - 10 - TOOLTIP_HEIGHT < TOOLTIP_INSET
   const tooltipAlign: 'start' | 'center' | 'end' = !hoveredPos
@@ -211,7 +307,9 @@ export function RingField({
       className="relative shrink-0 select-none touch-none"
       style={{ width: FIELD, height: FIELD }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onSelect(null)
+        if (e.target !== e.currentTarget) return
+        onSelect(null)
+        setTip(null)
       }}
     >
       <svg
@@ -279,6 +377,28 @@ export function RingField({
         Outside the company
       </span>
 
+      <p id="ring-key-hint" className="sr-only">
+        Arrow up or left moves inward. Arrow down or right moves outward. Home and End jump to the innermost or
+        outermost ring. Someone who set their own ring stays put.
+      </p>
+
+      {drag && draggedEntity && (
+        <>
+          <DropPreview
+            angle={draggedEntity.angle}
+            size={draggedEntity.size}
+            kind={draggedEntity.kind}
+            ring={drag.ring}
+            valid={drag.valid}
+            name={draggedEntity.kind === 'person' ? draggedEntity.person.name : draggedEntity.party.name}
+          />
+          <p className="sr-only" aria-live="polite">
+            {draggedEntity.kind === 'person' ? draggedEntity.person.name : draggedEntity.party.name}{' '}
+            {drag.valid ? `drops on ${RING_LABEL[drag.ring]}` : 'stays outside'}
+          </p>
+        </>
+      )}
+
       <img
         src="/faces/denys.webp"
         alt="You, hiring manager"
@@ -296,8 +416,10 @@ export function RingField({
         const isCandidates = entity.kind === 'outside' && entity.party.kind === 'candidates'
         const lit = spotlight?.includes(entity.id) ?? false
         const dimmed = spotlight !== null && !lit
-        const scaled = isDragging || (hoverId === entity.id && !drag)
+        const scaled = isDragging || (tip?.id === entity.id && !drag)
         const selfSet = locked.has(entity.id)
+        const borderRing = isDragging && drag.valid ? drag.ring : ring
+        const hit = selfSet ? 0 : faceHitSlop(entity.size, scale)
         const expiry = expiries[entity.id]
         const landing = stagger || reduced ? null : land?.id === entity.id ? land : null
         const label =
@@ -318,17 +440,44 @@ export function RingField({
             key={entity.id}
             type="button"
             data-avatar
+            data-ring={ring}
             aria-label={label}
             aria-pressed={selected}
-            onPointerDown={(e) => handlePointerDown(e, entity)}
+            aria-keyshortcuts={selfSet ? undefined : 'ArrowUp ArrowDown ArrowLeft ArrowRight Home End'}
+            aria-describedby={tip?.id === entity.id && !drag ? `tip-${entity.id} ring-key-hint` : 'ring-key-hint'}
+            onPointerDown={(e) => {
+              pointedRef.current = true
+              pointerTypeRef.current = e.pointerType
+              handlePointerDown(e, entity)
+            }}
             onPointerMove={(e) => handlePointerMove(e, entity)}
-            onPointerUp={() => handlePointerUp(entity)}
-            onPointerCancel={handleCancel}
-            onPointerEnter={() => setHoverId(entity.id)}
-            onPointerLeave={() => setHoverId((h) => (h === entity.id ? null : h))}
-            onFocus={() => setHoverId(entity.id)}
-            onBlur={() => setHoverId((h) => (h === entity.id ? null : h))}
-            onClick={() => handleClick(entity.id)}
+            onPointerUp={() => {
+              handlePointerUp(entity)
+              pointedRef.current = false
+            }}
+            onPointerCancel={() => {
+              handleCancel()
+              pointedRef.current = false
+            }}
+            onPointerEnter={(e) => {
+              if (dragRef.current || e.pointerType !== 'mouse') return
+              setTip({ id: entity.id, source: 'mouse' })
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType !== 'mouse') return
+              setTip((current) => (current?.source === 'mouse' && current.id === entity.id ? null : current))
+            }}
+            onFocus={() => {
+              if (pointedRef.current) return
+              setTip({ id: entity.id, source: 'keyboard' })
+            }}
+            onBlur={() => setTip((current) => (current?.id === entity.id && current.source !== 'mouse' ? null : current))}
+            onKeyDown={(e) => handleKeyDown(e, entity)}
+            onClick={() => {
+              const moved = draggedRef.current
+              handleClick(entity.id)
+              if (!moved && pointerTypeRef.current !== 'mouse') setTip({ id: entity.id, source: 'touch' })
+            }}
             onAnimationEnd={(event) => {
               if (event.animationName !== 'face-land' || event.target !== event.currentTarget) return
               setLand((current) => (current?.id === entity.id ? null : current))
@@ -336,17 +485,25 @@ export function RingField({
             className={cn(
               'absolute left-0 top-0 flex items-center justify-center rounded-full font-semibold outline-none',
               'focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-settled',
-              selfSet ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing',
+              selfSet ? 'cursor-pointer touch-manipulation' : 'cursor-grab touch-none active:cursor-grabbing',
               entity.kind === 'person'
                 ? 'bg-card text-chip-foreground'
-                : cn('border-2', BORDER[ring], ring === 'ask' ? 'bg-alert-soft text-alert' : 'bg-chip text-muted-foreground'),
+                : cn(
+                    'border-2',
+                    BORDER[borderRing],
+                    borderRing === 'ask' ? 'bg-alert-soft text-alert' : 'bg-chip text-muted-foreground',
+                  ),
               selected && !isCandidates && 'outline-2 outline-offset-[6px] outline-settled',
               selected && isCandidates && 'outline-2 outline-offset-2 outline-alert',
               lit && 'outline-2 outline-offset-2 outline-settled',
               landing && 'anim-face-land',
-              isDragging ? 'z-30 shadow-float' : landing ? 'z-30' : hoverId === entity.id || lit ? 'z-20' : 'z-10',
+              isDragging ? 'z-30 shadow-float' : landing ? 'z-30' : tip?.id === entity.id || lit ? 'z-20' : 'z-10',
             )}
-            style={faceStyle(entity.size, pos, scaled, dimmed, isDragging, landing, stagger, index)}
+            style={{
+              ...faceStyle(entity.size, pos, scaled, dimmed, isDragging, landing, stagger, index),
+              touchAction: selfSet ? 'manipulation' : 'none',
+              ['--hit-slop' as string]: `${hit}px`,
+            }}
           >
             {entity.kind === 'person' ? (
               <>
@@ -367,8 +524,9 @@ export function RingField({
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'pointer-events-none absolute inset-0 rounded-full border-2 transition-colors duration-300',
-                    BORDER[ring],
+                    'pointer-events-none absolute inset-0 rounded-full border-2 transition-colors',
+                    isDragging ? 'duration-150' : 'duration-300',
+                    BORDER[borderRing],
                   )}
                 />
                 {expiry && <TemporaryArc size={entity.size} color={RING_COLOR[ring]} />}
@@ -391,9 +549,10 @@ export function RingField({
       {hovered && hoveredPos && (
         <div
           key={hovered.id}
+          id={`tip-${hovered.id}`}
           role="tooltip"
           className={cn(
-            'anim-tooltip pointer-events-none absolute z-40 whitespace-nowrap rounded-[6px] bg-tooltip px-2 py-1.5 text-xs text-white tabular-nums shadow-float',
+            'anim-tooltip pointer-events-none absolute z-40 rounded-[6px] bg-tooltip px-2 py-1.5 text-xs text-white tabular-nums shadow-float',
             tooltipBelow ? 'translate-y-0' : '-translate-y-full',
             tooltipAlign === 'center' && '-translate-x-1/2',
             tooltipAlign === 'end' && '-translate-x-full',
@@ -408,11 +567,18 @@ export function RingField({
             top: tooltipBelow ? hoveredPos.y + hovered.size / 2 + 10 : hoveredPos.y - hovered.size / 2 - 10,
           }}
         >
-          {hovered.kind === 'person'
-            ? `${hovered.person.name}, ${hovered.person.interviewHoursPerWeek} h a week${
-                expiries[hovered.id] ? `, ${expiries[hovered.id].label}` : ''
-              }`
-            : hovered.party.name}
+          <span className="block whitespace-nowrap">
+            {hovered.kind === 'person'
+              ? `${hovered.person.name}, ${hovered.person.interviewHoursPerWeek} h a week${
+                  expiries[hovered.id] ? `, ${expiries[hovered.id].label}` : ''
+                }`
+              : hovered.party.name}
+          </span>
+          {tip?.source === 'keyboard' && !locked.has(hovered.id) && (
+            <span className="mt-0.5 block whitespace-nowrap text-[11px] leading-4 text-white/70">
+              Arrow up moves inward, arrow down moves outward
+            </span>
+          )}
         </div>
       )}
     </div>

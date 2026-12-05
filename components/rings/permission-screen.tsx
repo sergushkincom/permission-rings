@@ -183,7 +183,7 @@ export function PermissionScreen({ share = null }: { share?: string | null }) {
           <section
             aria-label="Booking permission rings"
             className={cn(
-              'flex w-full justify-center rounded-xl border border-border bg-card transition-opacity duration-300 lg:w-auto lg:shrink-0',
+              'flex w-full justify-center rounded-xl border border-border bg-card touch-none transition-opacity duration-300 lg:w-auto lg:shrink-0',
               starting && 'opacity-50',
             )}
           >
