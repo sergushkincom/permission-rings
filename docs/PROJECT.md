@@ -4,6 +4,7 @@
 
 - A hiring manager can see who an interview scheduler may book. People sit on three rings — any time, in open hours, ask first — and parties outside the company can also be not bookable. Three weeks (a normal week, a release week, a hiring sprint) each keep their own arrangement.
 - Drag a face inward or outward and it follows the pointer, then snaps to the nearest ring. The counters and the estimate for a four-person loop update as it moves. People who set their own ring stay put. A ring can end this week or the week after, and an undo toast puts a change back.
+- On a phone, that drag follows the finger. The page stays put while the finger is on a face, the ring holds a little past its edge, and a seat shows where the face will land. A tap shows the tooltip without a hover. Arrow keys move a focused face inward or outward.
 - The loop screen shows one candidate's interviews and the scheduler's plan in time. The underlined words in that plan are choices.
 - The page follows the system theme, with a system / light / dark switch.
 - The candidates panel counts who is waiting and the longest wait. Both numbers roll when the week changes. Each person still waiting has a thin bar against that longest wait. An empty list shows an icon and a short line.
