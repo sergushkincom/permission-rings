@@ -97,3 +97,21 @@ export function chipAnchor(x: number, y: number, field = FIELD) {
     align,
   } as const
 }
+
+export type ChipBox = { left: number; top: number; right: number; bottom: number }
+
+/** The outward label would leave the viewport, so it should sit toward the hub. */
+export function chipNeedsHubSide(left: number, right: number, viewportWidth: number, margin = 8) {
+  return left < margin || right > viewportWidth - margin
+}
+
+/** Smallest screen-pixel shift that brings the chip inside the viewport. */
+export function chipViewportShift(box: ChipBox, viewport: { width: number; height: number }, margin = 8) {
+  let x = 0
+  let y = 0
+  if (box.left < margin) x = margin - box.left
+  else if (box.right > viewport.width - margin) x = viewport.width - margin - box.right
+  if (box.top < margin) y = margin - box.top
+  else if (box.bottom > viewport.height - margin) y = viewport.height - margin - box.bottom
+  return { x, y }
+}
