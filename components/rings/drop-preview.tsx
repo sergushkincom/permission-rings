@@ -1,8 +1,9 @@
 'use client'
 
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { RingKey } from '@/lib/panel-data'
 import { CENTER, FIELD, OUTSIDE_RADIUS, PERSON_RINGS, RING_LABEL, RING_RADIUS, polar } from '@/lib/rings'
-import { chipAnchor } from '@/lib/touch-drop'
+import { chipAnchor, chipNeedsHubSide, chipViewportShift } from '@/lib/touch-drop'
 
 type Kind = 'person' | 'outside'
 
@@ -44,27 +45,109 @@ function zone(kind: Kind, ring: RingKey, valid: boolean) {
   return { inner: Math.max(48, inner), outer: Math.min(CENTER - 6, outer), exact }
 }
 
+const VIEWPORT_MARGIN = 8
+
+type Fit = { key: string; hub: boolean; x: number; y: number }
+
+function labelShift(flip: boolean, px: number) {
+  const base = flip ? '-100%' : '0px'
+  if (px === 0) return base
+  return `calc(${base} ${px > 0 ? '+' : '-'} ${Math.abs(px)}px)`
+}
+
 export function DropPreview({ angle, size, kind, ring, valid, name }: DropPreviewProps) {
   const color = valid ? TONE[ring] : 'var(--alert)'
   const band = zone(kind, ring, valid)
   const seatRadius = valid ? band.exact : RING_RADIUS[ring]
   const seat = polar(angle, seatRadius)
   const halo = size + 16
-  const labelAt = polar(angle, seatRadius + halo / 2 + 10)
-  const chip = chipAnchor(labelAt.x, labelAt.y)
-  const growLeft = seat.x < CENTER
-  const placeAbove = seat.y < CENTER && chip.y > 40
+  const outerAt = polar(angle, seatRadius + halo / 2 + 10)
+  const innerAt = polar(angle, Math.max(36, seatRadius - halo / 2 - 10))
   const title = valid ? RING_LABEL[ring] : 'Stays outside'
+  const placeKey = `${outerAt.x}:${outerAt.y}:${title}`
+  // Until the viewport is measured, keep a label that would cross the field edge on the hub side of the seat.
+  const fallbackHub = chipAnchor(outerAt.x, outerAt.y).align !== 'center'
+  const [fit, setFit] = useState<Fit | null>(null)
+  const measured = fit?.key === placeKey ? fit : null
+  const hub = measured ? measured.hub : fallbackHub
+  const nudgeX = measured?.x ?? 0
+  const nudgeY = measured?.y ?? 0
+  const at = hub ? innerAt : outerAt
+  const chip = chipAnchor(at.x, at.y)
+  const growLeft = hub ? seat.x >= CENTER : seat.x < CENTER
+  const placeAbove = seat.y < CENTER && chip.y > 40
+  const rootRef = useRef<HTMLDivElement>(null)
+  const labelRef = useRef<HTMLDivElement>(null)
+  const outerX = outerAt.x
+  const outerY = outerAt.y
+  const innerX = innerAt.x
+  const innerY = innerAt.y
+  const seatX = seat.x
+  const seatY = seat.y
+
+  useLayoutEffect(() => {
+    let cancelled = false
+
+    const apply = () => {
+      if (cancelled) return
+      const current = labelRef.current
+      const field = rootRef.current
+      if (!current || !field) return
+      const width = current.offsetWidth
+      const height = current.offsetHeight
+      const fieldRect = field.getBoundingClientRect()
+      const scale = field.offsetWidth > 0 ? fieldRect.width / field.offsetWidth : 1
+      if (!(scale > 0) || width === 0 || height === 0) return
+
+      const boxFor = (towardHub: boolean) => {
+        const anchored = chipAnchor(towardHub ? innerX : outerX, towardHub ? innerY : outerY)
+        const grow = towardHub ? seatX >= CENTER : seatX < CENTER
+        const above = seatY < CENTER && anchored.y > 40
+        const left = fieldRect.left + (anchored.x + (grow ? -width : 0)) * scale
+        const top = fieldRect.top + (anchored.y + (above ? -height : 0)) * scale
+        return { left, top, right: left + width * scale, bottom: top + height * scale }
+      }
+
+      const screenSeatX = fieldRect.left + seatX * scale
+      const screenSeatY = fieldRect.top + seatY * scale
+      const seatOnScreen =
+        screenSeatX > 0 && screenSeatX < window.innerWidth && screenSeatY > 0 && screenSeatY < window.innerHeight
+      const outward = boxFor(false)
+      const towardHub =
+        seatOnScreen && chipNeedsHubSide(outward.left, outward.right, window.innerWidth, VIEWPORT_MARGIN)
+      const box = towardHub ? boxFor(true) : outward
+      const shift = seatOnScreen
+        ? chipViewportShift(box, { width: window.innerWidth, height: window.innerHeight }, VIEWPORT_MARGIN)
+        : { x: 0, y: 0 }
+      const next = {
+        key: placeKey,
+        hub: towardHub,
+        x: shift.x === 0 ? 0 : shift.x > 0 ? Math.ceil(shift.x / scale) : Math.floor(shift.x / scale),
+        y: shift.y === 0 ? 0 : shift.y > 0 ? Math.ceil(shift.y / scale) : Math.floor(shift.y / scale),
+      }
+      setFit((prev) => (prev && prev.key === next.key && prev.hub === next.hub && prev.x === next.x && prev.y === next.y ? prev : next))
+    }
+
+    apply()
+    window.addEventListener('resize', apply)
+    void document.fonts?.ready.then(apply)
+    return () => {
+      cancelled = true
+      window.removeEventListener('resize', apply)
+    }
+  }, [innerX, innerY, outerX, outerY, placeKey, seatX, seatY])
 
   return (
-    <div
-      className="pointer-events-none absolute inset-0 z-20"
-      data-drop-preview
-      data-drop-ring={ring}
-      data-drop-valid={valid ? 'true' : 'false'}
-      data-drop-name={name}
-      aria-hidden="true"
-    >
+    <>
+      <div
+        ref={rootRef}
+        className="pointer-events-none absolute inset-0 z-20"
+        data-drop-preview
+        data-drop-ring={ring}
+        data-drop-valid={valid ? 'true' : 'false'}
+        data-drop-name={name}
+        aria-hidden="true"
+      >
       <svg width={FIELD} height={FIELD} viewBox={`0 0 ${FIELD} ${FIELD}`} className="absolute inset-0 overflow-visible">
         {/* Hairlines mark the generous hit area. The solid line is where the face lands. */}
         <circle cx={CENTER} cy={CENTER} r={band.inner} fill="none" stroke={color} strokeWidth={1} strokeOpacity={0.35} className="drop-band" />
@@ -105,17 +188,23 @@ export function DropPreview({ angle, size, kind, ring, valid, name }: DropPrevie
         </div>
       )}
 
+      </div>
       <div
-        className="drop-label absolute z-20 flex items-center gap-1.5 rounded-md bg-tooltip px-2 py-1 text-white shadow-float"
+        key={hub ? 'hub' : 'out'}
+        ref={labelRef}
+        data-drop-label
+        data-drop-side={hub ? 'hub' : 'out'}
+        aria-hidden="true"
+        className="drop-label pointer-events-none absolute z-40 flex items-center gap-1.5 rounded-md bg-tooltip px-2 py-1 text-white shadow-float"
         style={{
           left: chip.x,
           top: chip.y,
-          translate: `${growLeft ? '-100%' : '0'} ${placeAbove ? '-100%' : '0'}`,
+          translate: `${labelShift(growLeft, nudgeX)} ${labelShift(placeAbove, nudgeY)}`,
         }}
       >
         <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full" style={{ background: color }} />
         <span className="text-[11px] leading-4 font-semibold tracking-[0.06em] whitespace-nowrap uppercase">{title}</span>
       </div>
-    </div>
+    </>
   )
 }
