@@ -494,6 +494,23 @@
   animation: slot-settle-flash 480ms ease-out;
 }
 
+/* The new theme grows from the switch. The old page stays underneath the circle. */
+:root::view-transition {
+  pointer-events: none;
+}
+:root::view-transition-old(root),
+:root::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+:root::view-transition-old(root) {
+  z-index: 1;
+  animation: none;
+}
+:root::view-transition-new(root) {
+  z-index: 2;
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .anim-number-out,
   .anim-number-in,
@@ -533,5 +550,9 @@
   [data-avatar],
   [data-roll] {
     transition: none !important;
+  }
+  :root::view-transition-old(root),
+  :root::view-transition-new(root) {
+    animation: none;
   }
 }
