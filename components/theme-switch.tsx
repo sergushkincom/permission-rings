@@ -3,13 +3,14 @@
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { useSyncExternalStore } from 'react'
+import { revealTheme, type ThemeChoice } from '@/lib/theme-reveal'
 import { cn } from '@/lib/utils'
 
-const OPTIONS = [
+const OPTIONS: { value: ThemeChoice; label: string; Icon: typeof Monitor }[] = [
   { value: 'system', label: 'System theme', Icon: Monitor },
   { value: 'light', label: 'Light theme', Icon: Sun },
   { value: 'dark', label: 'Dark theme', Icon: Moon },
-] as const
+]
 
 const noopSubscribe = () => () => {}
 
@@ -33,7 +34,13 @@ export function ThemeSwitch({ className }: { className?: string }) {
             role="radio"
             aria-checked={active}
             aria-label={label}
-            onClick={() => setTheme(value)}
+            onClick={(event) => {
+              revealTheme({
+                next: value,
+                origin: event.currentTarget,
+                apply: () => setTheme(value),
+              })
+            }}
             className={cn(
               'group relative grid size-[22px] place-items-center rounded-[6px] transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled',
               active ? 'bg-segment text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground',

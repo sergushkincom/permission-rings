@@ -39,7 +39,7 @@ out its plan in time — *Thu 09:00 asks Jonas again · Thu 17:00 proposes someo
 Fri 09:00 stops asking and hands the loop back to you* — and every underlined word in
 that plan is a choice you can change.
 
-Both screens follow the system theme, with a System / Light / Dark switch in the header.
+Both screens follow the system theme, with a System / Light / Dark switch in the header. The new theme spreads out from that switch, and the choice is remembered.
 
 ## The decision moment
 
