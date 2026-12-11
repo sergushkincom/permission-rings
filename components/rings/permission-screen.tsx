@@ -11,7 +11,6 @@ import {
   ENTITIES,
   FIELD,
   LOCKED,
-  RING_LABEL,
   describeSwitch,
   initialPolicies,
   loopDays,
@@ -34,6 +33,7 @@ import { Outcome } from './outcome'
 import { ActionBar } from './action-bar'
 import { CopyLinkButton } from './copy-link'
 import { RingField } from './ring-field'
+import { useRingCopy } from './ring-copy-context'
 import { UndoBar } from './undo-bar'
 
 type Snapshot = { policies: Policies; expiries: Record<string, Expiry> }
@@ -48,6 +48,7 @@ function restoredArrangement(share: string | null) {
 }
 
 export function PermissionScreen({ share = null }: { share?: string | null }) {
+  const copy = useRingCopy()
   const router = useRouter()
   const [context, setContext] = useState<ContextKey>(() => restoredArrangement(share).context)
   const [policies, setPolicies] = useState<Policies>(() => restoredArrangement(share).policies)
@@ -84,7 +85,7 @@ export function PermissionScreen({ share = null }: { share?: string | null }) {
     setPolicies((prev) => ({ ...prev, [id]: { ...prev[id], [ctx]: ring } }))
     const until = expiries[id] ? ` ${expiries[id].label}` : ''
     const where = ctx === context ? '' : ` in ${contextLabel(ctx)}`
-    announce(`${entityName(ENTITIES.find((e) => e.id === id))} moved to ${RING_LABEL[ring]}${until}${where}.`)
+    announce(`${entityName(ENTITIES.find((e) => e.id === id))} moved to ${copy.label[ring]}${until}${where}.`)
     if (ctx === context) {
       setMotion('drop')
       setLanded((l) => ({ ring, version: (l?.version ?? 0) + 1 }))
@@ -98,7 +99,7 @@ export function PermissionScreen({ share = null }: { share?: string | null }) {
     else delete next[id]
     setExpiries(next)
     const name = entityName(ENTITIES.find((e) => e.id === id))
-    const ring = RING_LABEL[policies[id][context]]
+    const ring = copy.label[policies[id][context]]
     announce(kind ? `${name} stays in ${ring} ${next[id].label}.` : `${name} stays in ${ring} with no end date.`)
   }
 

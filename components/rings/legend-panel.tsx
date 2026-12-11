@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { RingKey } from '@/lib/panel-data'
-import { RING_LABEL } from '@/lib/rings'
 import { RingDot, SelfSetMark, TemporaryMark } from './state-mark'
+import { useRingCopy } from './ring-copy-context'
 
 type LegendPanelProps = {
   counts: Record<'any' | 'hours' | 'ask', number>
@@ -10,6 +10,7 @@ type LegendPanelProps = {
 }
 
 export function LegendPanel({ counts, temporary, selfSet }: LegendPanelProps) {
+  const copy = useRingCopy()
   const rings = (['any', 'hours', 'ask'] as const).filter((ring) => counts[ring] > 0)
   const markers = [
     { key: 'temporary', mark: <TemporaryMark />, label: 'Temporary', count: temporary },
@@ -21,7 +22,7 @@ export function LegendPanel({ counts, temporary, selfSet }: LegendPanelProps) {
       {rings.length > 0 && (
         <ul className="flex flex-col">
           {rings.map((ring) => (
-            <Row key={ring} mark={<RingDot ring={ring as RingKey} />} label={RING_LABEL[ring]} count={counts[ring]} />
+            <Row key={ring} mark={<RingDot ring={ring as RingKey} />} label={copy.label[ring]} count={counts[ring]} />
           ))}
         </ul>
       )}
