@@ -111,6 +111,8 @@ panel-hours number has to be loud enough to argue back. The second thing is the
 locked faces — how it feels to see where someone put themselves, and whether the
 manager asks them to move or quietly routes around them.
 
+The script for the first question is in [`docs/test-any-time.md`](./docs/test-any-time.md). Add `?label=b` to the URL to see the inner ring named by its cost, *Uses their focus*, instead of *Any time*.
+
 ## Running it
 
 ```bash
