@@ -17,7 +17,6 @@ import {
   FIELD,
   OUTSIDE_RINGS,
   PERSON_RINGS,
-  RING_LABEL,
   RING_LABEL_ANGLE,
   RING_RADIUS,
   entityRadius,
@@ -31,6 +30,7 @@ import { EASE_SETTLE, TIMING, useReducedMotion } from '@/lib/motion'
 import { PERSON_DROP, faceHitSlop, heldRing, outsideTarget } from '@/lib/touch-drop'
 import { cn } from '@/lib/utils'
 import { DropPreview } from './drop-preview'
+import { useRingCopy } from './ring-copy-context'
 
 const TOOLTIP_HEIGHT = 28
 const TOOLTIP_INSET = 8
@@ -110,6 +110,7 @@ export function RingField({
   onSelect,
   onDrop,
 }: RingFieldProps) {
+  const copy = useRingCopy()
   const reduced = useReducedMotion()
   const fieldRef = useRef<HTMLDivElement>(null)
   const pressRef = useRef<{ id: string; x: number; y: number; offsetX: number; offsetY: number } | null>(null)
@@ -365,7 +366,7 @@ export function RingField({
             )}
             style={{ left: p.x, top: p.y }}
           >
-            {RING_LABEL[ring]}
+            {copy.label[ring]}
           </span>
         )
       })}
@@ -394,7 +395,7 @@ export function RingField({
           />
           <p className="sr-only" aria-live="polite">
             {draggedEntity.kind === 'person' ? draggedEntity.person.name : draggedEntity.party.name}{' '}
-            {drag.valid ? `drops on ${RING_LABEL[drag.ring]}` : 'stays outside'}
+            {drag.valid ? `drops on ${copy.label[drag.ring]}` : 'stays outside'}
           </p>
         </>
       )}
@@ -427,13 +428,13 @@ export function RingField({
             ? [
                 entity.person.name,
                 `${entity.person.interviewHoursPerWeek} h a week`,
-                RING_LABEL[ring],
+                copy.label[ring],
                 selfSet ? 'set by them' : null,
                 expiry?.label ?? null,
               ]
                 .filter(Boolean)
                 .join(', ')
-            : `${entity.party.name}, ${RING_LABEL[ring]}${isCandidates ? `, ${candidateCount} waiting` : ''}`
+            : `${entity.party.name}, ${copy.label[ring]}${isCandidates ? `, ${candidateCount} waiting` : ''}`
 
         return (
           <button

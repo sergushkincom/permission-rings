@@ -7,14 +7,13 @@ import {
   CONTEXTS,
   OUTSIDE_RINGS,
   PERSON_RINGS,
-  RING_HINT,
-  RING_LABEL,
   type Entity,
   type Expiry,
   type ExpiryKind,
 } from '@/lib/rings'
 import { cn } from '@/lib/utils'
 import { StateMark } from './state-mark'
+import { useRingCopy } from './ring-copy-context'
 
 const EXPIRY_OPTIONS: { key: ExpiryKind | 'none'; label: string }[] = [
   { key: 'week', label: 'This week' },
@@ -43,6 +42,7 @@ export function DetailPanel({
   onSetExpiry,
   onClose,
 }: DetailPanelProps) {
+  const copy = useRingCopy()
   const [showAll, setShowAll] = useState(false)
 
   const rings = entity.kind === 'person' ? PERSON_RINGS : OUTSIDE_RINGS
@@ -141,9 +141,9 @@ export function DetailPanel({
                   <StateMark ring={ring} className="mt-1" />
                   <span className="flex flex-1 flex-col">
                     <span className={cn('text-sm leading-5', checked ? 'font-semibold text-foreground' : 'text-body')}>
-                      {RING_LABEL[ring]}
+                      {copy.label[ring]}
                     </span>
-                    <span className="text-[13px] leading-[18px] text-muted-foreground">{RING_HINT[ring]}</span>
+                    <span className="text-[13px] leading-[18px] text-muted-foreground">{copy.hint[ring]}</span>
                   </span>
                   <span
                     aria-hidden="true"
@@ -231,6 +231,7 @@ type PolicyGridProps = {
 }
 
 function PolicyGrid({ rings, policy, context, disabled, onSetRing }: PolicyGridProps) {
+  const copy = useRingCopy()
   return (
     <table className={cn('w-full border-collapse text-sm leading-5', disabled && 'opacity-60')}>
       <thead>
@@ -244,7 +245,7 @@ function PolicyGrid({ rings, policy, context, disabled, onSetRing }: PolicyGridP
               scope="col"
               className="pb-2 text-center text-[13px] leading-[18px] font-normal text-muted-foreground"
             >
-              {RING_LABEL[ring]}
+              {copy.label[ring]}
             </th>
           ))}
         </tr>
@@ -269,7 +270,7 @@ function PolicyGrid({ rings, policy, context, disabled, onSetRing }: PolicyGridP
                     type="button"
                     role="radio"
                     aria-checked={checked}
-                    aria-label={`${c.label}: ${RING_LABEL[ring]}`}
+                    aria-label={`${c.label}: ${copy.label[ring]}`}
                     disabled={disabled}
                     onClick={() => onSetRing(c.key, ring)}
                     className="inline-flex size-6 items-center justify-center rounded-full outline-none focus-visible:outline-2 focus-visible:outline-settled disabled:cursor-not-allowed"

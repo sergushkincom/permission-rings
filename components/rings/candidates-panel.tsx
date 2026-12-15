@@ -1,9 +1,10 @@
 import { Hourglass, X } from 'lucide-react'
 import type { ContextKey } from '@/lib/panel-data'
 import { WITHDRAWN_NOTE, bestUnblock, candidateStates, waitMeasure, waitShare } from '@/lib/candidates'
-import { RING_LABEL, initials, type Policies } from '@/lib/rings'
+import { initials, type Policies } from '@/lib/rings'
 import { cn } from '@/lib/utils'
 import { RollingNumber } from './rolling-number'
+import { useRingCopy } from './ring-copy-context'
 
 const NUMBER_WORDS = ['none', 'one', 'two', 'three', 'four', 'five']
 
@@ -16,6 +17,7 @@ type CandidatesPanelProps = {
 }
 
 export function CandidatesPanel({ policies, context, onSpotlight, onPickPerson, onClose }: CandidatesPanelProps) {
+  const copy = useRingCopy()
   const rows = candidateStates(policies, context)
   const waiting = rows.filter((r) => r.state === 'waiting')
   const longest = waiting.reduce((max, row) => Math.max(max, row.waitDays), 0)
@@ -139,7 +141,7 @@ export function CandidatesPanel({ policies, context, onSpotlight, onPickPerson, 
           >
             {unblock.person.name}
           </button>
-          {` to ${unblock.nextRing === 'hours' ? 'open hours' : RING_LABEL[unblock.nextRing].toLowerCase()} would unblock ${
+          {` to ${unblock.nextRing === 'any' ? copy.inner : unblock.nextRing === 'hours' ? 'open hours' : copy.label[unblock.nextRing].toLowerCase()} would unblock ${
             NUMBER_WORDS[unblock.count] ?? unblock.count
           } of these.`}
         </p>

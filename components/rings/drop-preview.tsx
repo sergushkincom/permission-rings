@@ -2,8 +2,9 @@
 
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { RingKey } from '@/lib/panel-data'
-import { CENTER, FIELD, OUTSIDE_RADIUS, PERSON_RINGS, RING_LABEL, RING_RADIUS, polar } from '@/lib/rings'
+import { CENTER, FIELD, OUTSIDE_RADIUS, PERSON_RINGS, RING_RADIUS, polar } from '@/lib/rings'
 import { chipAnchor, chipNeedsHubSide, chipViewportShift } from '@/lib/touch-drop'
+import { useRingCopy } from './ring-copy-context'
 
 type Kind = 'person' | 'outside'
 
@@ -56,6 +57,7 @@ function labelShift(flip: boolean, px: number) {
 }
 
 export function DropPreview({ angle, size, kind, ring, valid, name }: DropPreviewProps) {
+  const copy = useRingCopy()
   const color = valid ? TONE[ring] : 'var(--alert)'
   const band = zone(kind, ring, valid)
   const seatRadius = valid ? band.exact : RING_RADIUS[ring]
@@ -63,7 +65,7 @@ export function DropPreview({ angle, size, kind, ring, valid, name }: DropPrevie
   const halo = size + 16
   const outerAt = polar(angle, seatRadius + halo / 2 + 10)
   const innerAt = polar(angle, Math.max(36, seatRadius - halo / 2 - 10))
-  const title = valid ? RING_LABEL[ring] : 'Stays outside'
+  const title = valid ? copy.label[ring] : 'Stays outside'
   const placeKey = `${outerAt.x}:${outerAt.y}:${title}`
   // Until the viewport is measured, keep a label that would cross the field edge on the hub side of the seat.
   const fallbackHub = chipAnchor(outerAt.x, outerAt.y).align !== 'center'
