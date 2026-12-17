@@ -1,11 +1,13 @@
+import { Suspense } from 'react'
 import { PermissionScreen } from '@/components/rings/permission-screen'
-import { SHARE_PARAM } from '@/lib/share'
+import { SharedPermissionScreen } from '@/components/rings/shared-permission-screen'
 
-type Search = Record<string, string | string[] | undefined>
-
-export default async function Page({ searchParams }: { searchParams: Promise<Search> }) {
-  const params = await searchParams
-  const raw = params[SHARE_PARAM]
-  const share = typeof raw === 'string' ? raw : null
-  return <PermissionScreen key={share ?? ''} share={share} />
+// Static export: the built page is the default arrangement. A shared link
+// (?r=…) is read in the browser and replaces it after load.
+export default function Page() {
+  return (
+    <Suspense fallback={<PermissionScreen key="" share={null} />}>
+      <SharedPermissionScreen />
+    </Suspense>
+  )
 }

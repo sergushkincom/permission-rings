@@ -54,6 +54,9 @@ jobs:
       - name: Production build
         run: pnpm run build
 
+      - name: Static export guard
+        run: node scripts/check-static-export.mjs
+
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
