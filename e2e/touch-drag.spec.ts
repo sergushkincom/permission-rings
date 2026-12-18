@@ -93,6 +93,53 @@ test('a finger drag lands a face on another ring', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before.scroll)
 })
 
+test('a second finger drag morphs the undo bar and undo puts back only that drag', async ({ page }) => {
+  await page.goto('/')
+  const faces = page.locator('button[data-avatar][aria-label*="In open hours"]:not([aria-label*="set by them"])')
+  await expect(faces.nth(1)).toBeVisible()
+  const firstLabel = (await faces.nth(0).getAttribute('aria-label')) ?? ''
+  const secondLabel = (await faces.nth(1).getAttribute('aria-label')) ?? ''
+  const firstName = firstLabel.split(',')[0] ?? ''
+  const secondName = secondLabel.split(',')[0] ?? ''
+  const first = page.locator(`button[data-avatar][aria-label^="${firstName},"]`)
+  const second = page.locator(`button[data-avatar][aria-label^="${secondName},"]`)
+
+  const client = await page.context().newCDPSession(page)
+  const drag = async (face: Locator) => {
+    await face.scrollIntoViewIfNeeded()
+    const hub = await center(page.getByAltText('You, hiring manager'))
+    const from = await center(face)
+    const ratio = 120 / 184
+    const to = { x: hub.x + (from.x - hub.x) * ratio, y: hub.y + (from.y - hub.y) * ratio }
+    await touchPoint(client, 'touchStart', from.x, from.y)
+    const steps = 16
+    for (let i = 1; i <= steps; i++) {
+      const x = from.x + ((to.x - from.x) * i) / steps
+      const y = from.y + ((to.y - from.y) * i) / steps
+      await touchPoint(client, 'touchMove', x, y)
+    }
+    await touchPoint(client, 'touchEnd')
+  }
+
+  await drag(first)
+  const toast = page.locator('[data-undo-toast]')
+  await expect(toast).toBeVisible()
+  await expect(toast.locator('[data-undo-current]')).toHaveText(`${firstName} moved to Any time.`)
+  await toast.evaluate((el) => {
+    el.setAttribute('data-same', 'yes')
+  })
+
+  await drag(second)
+  await expect(toast).toHaveAttribute('data-same', 'yes')
+  await expect(toast.locator('[data-undo-current]')).toHaveText(`${secondName} moved to Any time.`)
+  await expect(toast).not.toHaveClass(/anim-undo-out/)
+  await toast.getByRole('button', { name: 'Undo' }).click()
+  await expect(toast).toBeHidden()
+  await expect(first).toHaveAttribute('data-ring', 'any')
+  await expect(second).toHaveAttribute('data-ring', 'hours')
+  await client.detach()
+})
+
 test('a tap shows the tooltip without hover', async ({ page }) => {
   await page.goto('/')
   const { face, name } = await movableOpenHoursFace(page)
