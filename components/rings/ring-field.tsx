@@ -112,12 +112,29 @@ export function RingField({
 }: RingFieldProps) {
   const reduced = useReducedMotion()
   const fieldRef = useRef<HTMLDivElement>(null)
-  const pressRef = useRef<{ id: string; x: number; y: number; offsetX: number; offsetY: number } | null>(null)
+  const pressRef = useRef<{
+    id: string
+    pointerId: number
+    x: number
+    y: number
+    offsetX: number
+    offsetY: number
+  } | null>(null)
   const draggedRef = useRef(false)
   const dragRef = useRef<DragState | null>(null)
   const frameRef = useRef(0)
   const pointerTypeRef = useRef<string>('mouse')
   const pointedRef = useRef(false)
+  const latestRef = useRef({ policies, context, locked, reduced, onDrop })
+  const dragHandlersRef = useRef<{
+    move: (event: PointerEvent) => void
+    up: (event: PointerEvent) => void
+    cancel: (event: PointerEvent) => void
+  }>({
+    move: () => {},
+    up: () => {},
+    cancel: () => {},
+  })
   const [drag, setDrag] = useState<DragState | null>(null)
   const [land, setLand] = useState<Land | null>(null)
   const [tip, setTip] = useState<Tip | null>(null)
@@ -140,17 +157,34 @@ export function RingField({
 
   // The field is scaled with a CSS transform (FitToWidth). Some browsers then
   // ignore touch-action on the face and start a scroll, which cancels the pointer.
-  // Blocking touchmove while a finger is down keeps the drag. touch-action: none
-  // on the face is what stops the scroll when the browser honours it.
+  // Blocking touchmove while a finger is down keeps the drag. Window pointer
+  // listeners keep the move going if capture fails or the finger leaves the field.
   useEffect(() => {
-    const el = fieldRef.current
-    if (!el) return
     const stopScroll = (event: TouchEvent) => {
       if (pressRef.current) event.preventDefault()
     }
-    el.addEventListener('touchmove', stopScroll, { passive: false })
+    const onMove = (event: PointerEvent) => {
+      const press = pressRef.current
+      if (!press || event.pointerId !== press.pointerId) return
+      const entity = ENTITIES.find((item) => item.id === press.id)
+      if (!entity) return
+      dragHandlersRef.current.move(event)
+    }
+    const onUp = (event: PointerEvent) => {
+      dragHandlersRef.current.up(event)
+    }
+    const onCancel = (event: PointerEvent) => {
+      dragHandlersRef.current.cancel(event)
+    }
+    document.addEventListener('touchmove', stopScroll, { passive: false })
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onCancel)
     return () => {
-      el.removeEventListener('touchmove', stopScroll)
+      document.removeEventListener('touchmove', stopScroll)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onCancel)
       if (frameRef.current) cancelAnimationFrame(frameRef.current)
     }
   }, [])
@@ -164,7 +198,7 @@ export function RingField({
     return () => window.clearTimeout(timeout)
   }, [land])
 
-  function toField(e: ReactPointerEvent) {
+  function toField(e: { clientX: number; clientY: number }) {
     const rect = fieldRef.current?.getBoundingClientRect()
     if (!rect) return { x: CENTER, y: CENTER }
     const scale = rect.width / FIELD
@@ -181,13 +215,18 @@ export function RingField({
   }
 
   function handlePointerDown(e: ReactPointerEvent<HTMLButtonElement>, entity: Entity) {
-    if (e.button !== 0 || locked.has(entity.id)) return
+    if (!e.isPrimary || e.button !== 0 || locked.has(entity.id)) return
     pointerTypeRef.current = e.pointerType
-    e.currentTarget.setPointerCapture(e.pointerId)
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      // Some phones refuse capture. Window listeners still follow the finger.
+    }
     const pointer = toField(e)
     const origin = polar(entity.angle, entityRadius(entity, policies[entity.id][context]))
     pressRef.current = {
       id: entity.id,
+      pointerId: e.pointerId,
       x: e.clientX,
       y: e.clientY,
       offsetX: pointer.x - origin.x,
@@ -196,13 +235,13 @@ export function RingField({
     draggedRef.current = false
   }
 
-  function handlePointerMove(e: ReactPointerEvent<HTMLButtonElement>, entity: Entity) {
+  function moveFace(e: { clientX: number; clientY: number }, entity: Entity) {
     const press = pressRef.current
     if (!press || press.id !== entity.id) return
     if (!draggedRef.current && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 8) return
     if (!draggedRef.current) {
       setLand((current) => (current?.id === entity.id ? null : current))
-      setTip((current) => (current?.id === entity.id ? null : current))
+      setTip(null)
     }
     draggedRef.current = true
     const pointer = toField(e)
@@ -215,7 +254,8 @@ export function RingField({
         : { id: entity.id, ...point, ...outsideTarget(distance, previous) }
     // Paint this frame. The first sample is committed with the tooltip clear so
     // the face does not snap home; later samples share one animation frame.
-    e.currentTarget.style.translate = `${point.x - entity.size / 2}px ${point.y - entity.size / 2}px`
+    const face = fieldRef.current?.querySelector<HTMLElement>(`button[data-entity="${entity.id}"]`)
+    if (face) face.style.translate = `${point.x - entity.size / 2}px ${point.y - entity.size / 2}px`
     if (!dragRef.current) {
       dragRef.current = next
       setDrag(next)
@@ -224,7 +264,7 @@ export function RingField({
     publishDrag(next)
   }
 
-  function handlePointerUp(entity: Entity) {
+  function finishDrag(entity: Entity) {
     const current = dragRef.current
     pressRef.current = null
     if (frameRef.current) {
@@ -234,11 +274,11 @@ export function RingField({
     dragRef.current = null
     setDrag(null)
     if (!current || current.id !== entity.id) return
-    if (current.valid) onDrop(entity.id, current.ring)
+    if (current.valid) latestRef.current.onDrop(entity.id, current.ring)
     else setRejectCount((n) => n + 1)
-    if (!draggedRef.current || reduced) return
+    if (!draggedRef.current || latestRef.current.reduced) return
 
-    const originRing = policies[entity.id][context]
+    const originRing = latestRef.current.policies[entity.id][latestRef.current.context]
     const nextRing = current.valid ? current.ring : originRing
     const origin = polar(entity.angle, entityRadius(entity, originRing))
     const target = polar(entity.angle, entityRadius(entity, nextRing))
@@ -257,6 +297,33 @@ export function RingField({
     dragRef.current = null
     setDrag(null)
   }
+
+  useEffect(() => {
+    latestRef.current = { policies, context, locked, reduced, onDrop }
+    dragHandlersRef.current = {
+      move: (event) => {
+        const press = pressRef.current
+        if (!press || event.pointerId !== press.pointerId) return
+        const entity = ENTITIES.find((item) => item.id === press.id)
+        if (!entity) return
+        moveFace(event, entity)
+      },
+      up: (event) => {
+        const press = pressRef.current
+        if (!press || event.pointerId !== press.pointerId) return
+        const entity = ENTITIES.find((item) => item.id === press.id)
+        if (!entity) return
+        finishDrag(entity)
+        pointedRef.current = false
+      },
+      cancel: (event) => {
+        const press = pressRef.current
+        if (!press || event.pointerId !== press.pointerId) return
+        handleCancel()
+        pointedRef.current = false
+      },
+    }
+  })
 
   function handleKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>, entity: Entity) {
     if (event.key === 'Escape') {
@@ -440,6 +507,7 @@ export function RingField({
             key={entity.id}
             type="button"
             data-avatar
+            data-entity={entity.id}
             data-ring={ring}
             aria-label={label}
             aria-pressed={selected}
@@ -450,12 +518,16 @@ export function RingField({
               pointerTypeRef.current = e.pointerType
               handlePointerDown(e, entity)
             }}
-            onPointerMove={(e) => handlePointerMove(e, entity)}
-            onPointerUp={() => {
-              handlePointerUp(entity)
+            onPointerMove={(e) => moveFace(e, entity)}
+            onPointerUp={(e) => {
+              const press = pressRef.current
+              if (!press || press.pointerId !== e.pointerId) return
+              finishDrag(entity)
               pointedRef.current = false
             }}
-            onPointerCancel={() => {
+            onPointerCancel={(e) => {
+              const press = pressRef.current
+              if (!press || press.pointerId !== e.pointerId) return
               handleCancel()
               pointedRef.current = false
             }}
