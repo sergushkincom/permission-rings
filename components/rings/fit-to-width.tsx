@@ -17,7 +17,7 @@ export function FitToWidth({ size, children }: { size: number; children: ReactNo
   }, [size])
 
   return (
-    <div ref={ref} className="w-full" style={{ maxWidth: size, height: size * scale }}>
+    <div ref={ref} className="w-full touch-none" style={{ maxWidth: size, height: size * scale }}>
       <div style={{ width: size, height: size, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
         {children}
       </div>

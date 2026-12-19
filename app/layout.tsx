@@ -7,14 +7,35 @@ import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 
+const title = 'Who the scheduler can book'
+const description = 'Set, per context, whose calendar the interview scheduler may take and under what conditions.'
+const shareDescription = 'Permission rings for an interview panel — a design experiment.'
+const shareImage = {
+  url: '/og.png',
+  width: 1200,
+  height: 630,
+  alt: 'Permission rings around the hiring manager, with faces on Any time, In open hours, and Ask first.',
+  type: 'image/png',
+}
+
 export const metadata: Metadata = {
-  title: 'Who the scheduler can book',
-  description: 'Set, per context, whose calendar the interview scheduler may take and under what conditions.',
+  title,
+  description,
   metadataBase: new URL('https://permission-rings.vercel.app'),
   openGraph: {
-    title: 'Who the scheduler can book',
-    description: 'Permission rings for an interview panel — a design experiment.',
-    images: ['/preview-rings.png'],
+    title,
+    description: shareDescription,
+    url: '/',
+    siteName: 'Permission rings',
+    locale: 'en_GB',
+    type: 'website',
+    images: [shareImage],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description: shareDescription,
+    images: [shareImage],
   },
   icons: {
     icon: [

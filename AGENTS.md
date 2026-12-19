@@ -2,7 +2,7 @@
 
 The rings screen is `components/rings`. Touch dragging lives in `ring-field.tsx`. The hit rules are in `lib/touch-drop.ts`. The landing seat is `components/rings/drop-preview.tsx`.
 
-- Movable faces use pointer events and `touch-action: none`, so the page does not scroll while a finger is on a face. The rings card sets it too, outside the scaled field: a CSS transform can make a browser ignore `touch-action` on the face itself. A non-passive `touchmove` listener is the backup while a finger is down.
+- Movable faces use pointer events and `touch-action: none`, so the page does not scroll while a finger is on a face. The rings card and the fit-to-width wrapper set it too, outside the scaled field: a CSS transform can make a browser ignore `touch-action` on the face itself. A non-passive `touchmove` listener is the backup while a finger is down. Window pointer listeners keep the drag if capture fails or the finger leaves the field.
 - The ring under the finger holds 16 field pixels past the midpoint (`RING_HOLD`). Outside parties have a 40px capture (`OUTSIDE_CAPTURE`) and cannot join the inner rings.
 - The landing label stays inside the viewport. It sits on the outer side of the seat, and moves to the hub side when that word would leave the screen.
 - Hit areas grow toward 44px and stop at 20 field pixels so neighbours stay grabbable. The extra area is an absolutely positioned `::before`, so the layout does not move.

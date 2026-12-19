@@ -425,10 +425,13 @@
   content: '';
   position: absolute;
   inset: calc(var(--hit-slop, 0px) * -1);
+  border-radius: 9999px;
 }
 
 [data-avatar] {
   -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* Seat and band ease onto the next ring. The curve is the one in lib/motion.ts. */
