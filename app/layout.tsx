@@ -21,7 +21,7 @@ const shareImage = {
 export const metadata: Metadata = {
   title,
   description,
-  metadataBase: new URL('https://permission-rings.vercel.app'),
+  metadataBase: new URL('https://permission-rings.sergushkin.dev'),
   openGraph: {
     title,
     description: shareDescription,

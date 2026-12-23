@@ -1,14 +1,14 @@
+[Live demo →](https://permission-rings.sergushkin.dev)
+
 [![CI](https://github.com/sergushkincom/permission-rings/actions/workflows/ci.yml/badge.svg)](https://github.com/sergushkincom/permission-rings/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/github/license/sergushkincom/permission-rings)](https://github.com/sergushkincom/permission-rings/blob/main/LICENSE)
-[![Live](https://img.shields.io/badge/Live-demo-0E8A16)](https://permission-rings.vercel.app)
+[![Live](https://img.shields.io/badge/Live-demo-0E8A16)](https://permission-rings.sergushkin.dev)
 
 # Permission rings
 
 **The question:** when a scheduling agent can take other people's time, how does a
 person say *how far* it may go — without a settings page nobody reads, and without
 turning every booking into a request?
-
-[Live demo →](https://permission-rings.vercel.app)
 
 ![Animated demo of the rings interaction: Jonas Becker is dragged from the outer Ask first ring toward the center Any time ring, and the top booking counters update during the move](./public/demo-drag.gif)
 
@@ -32,7 +32,7 @@ Three contexts — *Normal week*, *Release week*, *Hiring sprint* — hold three
 sets of rings. Switching context moves the faces and says what changed: *"6 people
 moved out, 6.3 h of panel time protected."*
 
-A second screen, [`/loop`](https://permission-rings.vercel.app/loop), shows what the
+A second screen, [`/loop`](https://permission-rings.sergushkin.dev/loop), shows what the
 scheduler does with those permissions: one candidate's four-interview loop, two slots
 booked, one waiting on someone who is out of office, one declined. The scheduler lays
 out its plan in time — *Thu 09:00 asks Jonas again · Thu 17:00 proposes someone else ·
