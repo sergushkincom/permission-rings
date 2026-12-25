@@ -22,7 +22,7 @@ export function ActionBar({ starting, onStart }: { starting: boolean; onStart: (
             aria-expanded={open}
             aria-controls={listId}
             onClick={() => setOpen((v) => !v)}
-            className="flex items-center gap-2 rounded-md outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-settled"
+            className="relative flex items-center gap-2 rounded-md after:absolute after:-inset-x-2 after:-inset-y-2.5 after:content-[''] outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-settled"
           >
             <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', count ? 'bg-alert' : 'bg-strong')} />
             <span aria-live="polite" className="text-sm leading-5 font-medium tabular-nums text-foreground">

@@ -16,7 +16,7 @@ const LINKS = [
   { label: 'README', href: `${REPO}#readme`, Icon: BookOpen },
 ]
 const link =
-  'rounded-sm underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled'
+  "relative after:absolute after:inset-x-0 after:-inset-y-[7px] after:content-[''] rounded-sm underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled"
 
 /** Who made this and where the code is. One thin row pinned to the bottom of the screen, so it shows without scrolling. */
 export function SiteFooter() {
