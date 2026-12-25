@@ -24,7 +24,7 @@ const BAR = {
 } as const
 
 const actionClass =
-  'rounded-sm text-[13px] leading-5 font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled'
+  'rounded-sm py-3 text-[13px] leading-5 font-medium text-foreground underline-offset-4 hover:underline lg:py-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled'
 
 export function SlotCard({ slot, onApprove, onBook, onChoose }: SlotCardProps) {
   const { state } = slot
@@ -51,8 +51,8 @@ export function SlotCard({ slot, onApprove, onBook, onChoose }: SlotCardProps) {
       <div aria-hidden="true" className={`relative w-1 shrink-0 ${showSettle ? BAR[settledFrom] : BAR[state.kind]}`}>
         {showSettle && <span className="anim-slot-stripe absolute inset-0 bg-settled" />}
       </div>
-      <div className="min-w-0 flex-1 px-5 py-4">
-        <div className="grid grid-cols-[170px_230px_minmax(0,1fr)_auto] items-center gap-6">
+      <div className="min-w-0 flex-1 px-4 py-4 sm:px-5">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-[170px_230px_minmax(0,1fr)_auto] lg:items-center">
           <div>
             <h3 className="text-sm leading-5 font-semibold text-foreground">{slot.name}</h3>
             <p className="text-[13px] leading-[18px] text-muted-foreground">{slot.meta}</p>
@@ -60,7 +60,7 @@ export function SlotCard({ slot, onApprove, onBook, onChoose }: SlotCardProps) {
 
           <PersonCell person={person} />
 
-          <div className="min-w-0">
+          <div className="min-w-0 sm:col-span-2 lg:col-span-1">
             {state.kind === 'confirmed' && (
               <>
                 <p className="flex items-center gap-1.5 text-sm leading-5 font-semibold tabular-nums text-foreground">
@@ -73,7 +73,7 @@ export function SlotCard({ slot, onApprove, onBook, onChoose }: SlotCardProps) {
                     />
                   )}
                 </p>
-                <p className="flex items-center gap-1.5 text-[13px] leading-[18px] text-muted-foreground">
+                <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] leading-[18px] text-muted-foreground">
                   {state.overFocus ? (
                     <>
                       {state.note.split(', over focus time')[0]},
@@ -104,7 +104,7 @@ export function SlotCard({ slot, onApprove, onBook, onChoose }: SlotCardProps) {
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-4">
+          <div className="-my-1 flex flex-wrap items-center gap-x-5 sm:col-span-2 lg:col-span-1 lg:my-0 lg:justify-end lg:gap-x-4">
             {state.kind === 'confirmed' && (
               <button
                 type="button"

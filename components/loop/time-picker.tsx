@@ -18,7 +18,7 @@ export function TimePicker({ slotName, options, onPick, onCancel }: TimePickerPr
           key={`${option.day}-${option.time}`}
           type="button"
           onClick={() => onPick(option)}
-          className="h-8 rounded-md border border-strong bg-card px-3 text-[13px] font-medium tabular-nums text-foreground transition-colors hover:border-settled hover:text-settled focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled"
+          className="h-11 rounded-md border lg:h-8 border-strong bg-card px-3 text-[13px] font-medium tabular-nums text-foreground transition-colors hover:border-settled hover:text-settled focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled"
         >
           {DAYS[option.day]}, {option.time}
         </button>
@@ -26,7 +26,7 @@ export function TimePicker({ slotName, options, onPick, onCancel }: TimePickerPr
       <button
         type="button"
         onClick={onCancel}
-        className="ml-2 h-8 rounded-md px-2 text-[13px] font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled"
+        className="h-11 lg:ml-2 lg:h-8 rounded-md px-2 text-[13px] font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled"
       >
         Cancel
       </button>

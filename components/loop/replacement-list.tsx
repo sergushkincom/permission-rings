@@ -19,20 +19,20 @@ export function ReplacementList({ replacements, onChoose }: ReplacementListProps
           return (
             <li
               key={r.person}
-              className="grid grid-cols-[230px_minmax(0,1fr)_auto_auto] items-center gap-6 py-3 first:pt-0 last:pb-0"
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-4 lg:grid-cols-[230px_minmax(0,1fr)_auto_auto] lg:gap-6 lg:py-3 first:pt-0 last:pb-0"
             >
               <PersonCell person={person} />
-              <p className="flex flex-wrap items-center gap-x-2 text-[13px] leading-[18px] text-muted-foreground">
+              <p className="order-1 col-span-2 flex flex-wrap items-center gap-x-2 text-[13px] leading-[18px] text-muted-foreground lg:order-none lg:col-span-1">
                 <span>{r.facts[0]}</span>
                 <span aria-hidden="true">·</span>
                 <span>{r.facts[1]}</span>
               </p>
-              <span className="text-[13px] leading-[18px] tabular-nums text-muted-foreground">Free {when}</span>
+              <span className="order-2 col-span-2 text-[13px] leading-[18px] tabular-nums text-muted-foreground lg:order-none lg:col-span-1">Free {when}</span>
               <button
                 type="button"
                 onClick={() => onChoose(r)}
                 aria-label={`Choose ${person.name} for ${when}`}
-                className="h-8 rounded-md border border-strong bg-card px-3 text-[13px] font-medium text-foreground transition-colors hover:border-settled hover:text-settled focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled"
+                className="h-11 rounded-md border lg:h-8 border-strong bg-card px-3 text-[13px] font-medium text-foreground transition-colors hover:border-settled hover:text-settled focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled"
               >
                 Choose
               </button>

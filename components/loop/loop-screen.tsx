@@ -111,13 +111,13 @@ export function LoopScreen() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-[1180px] flex-1 flex-col gap-6 px-8 py-10">
-      <header className="flex items-start justify-between gap-6">
+    <main className="mx-auto flex w-full max-w-[1180px] flex-1 flex-col gap-6 px-4 py-6 sm:px-8 sm:py-10">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
         <div>
           <h1 className="text-xl leading-7 font-semibold text-foreground">{candidate.name}</h1>
           <p className="text-[13px] leading-[18px] text-muted-foreground">{candidate.detail}</p>
         </div>
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center justify-between gap-3">
           <span className="rounded-full border border-strong px-3 py-1 text-[13px] leading-[18px] text-foreground">
             {candidate.target}
           </span>
