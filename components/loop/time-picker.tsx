@@ -26,7 +26,7 @@ export function TimePicker({ slotName, options, onPick, onCancel }: TimePickerPr
       <button
         type="button"
         onClick={onCancel}
-        className="ml-2 h-8 rounded-md px-2 text-[13px] font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled"
+        className="h-8 rounded-md px-2 text-[13px] font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled sm:ml-2"
       >
         Cancel
       </button>
