@@ -1,4 +1,3 @@
-import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import { SiteFooter } from '@/components/site-footer'
@@ -76,7 +75,6 @@ export default function RootLayout({
           {children}
           <SiteFooter />
         </ThemeProvider>
-        {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
   )
