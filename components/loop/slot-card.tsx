@@ -51,8 +51,8 @@ export function SlotCard({ slot, onApprove, onBook, onChoose }: SlotCardProps) {
       <div aria-hidden="true" className={`relative w-1 shrink-0 ${showSettle ? BAR[settledFrom] : BAR[state.kind]}`}>
         {showSettle && <span className="anim-slot-stripe absolute inset-0 bg-settled" />}
       </div>
-      <div className="min-w-0 flex-1 px-5 py-4">
-        <div className="grid grid-cols-[170px_230px_minmax(0,1fr)_auto] items-center gap-6">
+      <div className="min-w-0 flex-1 px-4 py-4 sm:px-5">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[170px_230px_minmax(0,1fr)_auto] lg:items-center lg:gap-6">
           <div>
             <h3 className="text-sm leading-5 font-semibold text-foreground">{slot.name}</h3>
             <p className="text-[13px] leading-[18px] text-muted-foreground">{slot.meta}</p>
@@ -73,7 +73,7 @@ export function SlotCard({ slot, onApprove, onBook, onChoose }: SlotCardProps) {
                     />
                   )}
                 </p>
-                <p className="flex items-center gap-1.5 text-[13px] leading-[18px] text-muted-foreground">
+                <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] leading-[18px] text-muted-foreground">
                   {state.overFocus ? (
                     <>
                       {state.note.split(', over focus time')[0]},
@@ -104,7 +104,7 @@ export function SlotCard({ slot, onApprove, onBook, onChoose }: SlotCardProps) {
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 lg:justify-end">
             {state.kind === 'confirmed' && (
               <button
                 type="button"
