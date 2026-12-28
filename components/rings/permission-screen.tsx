@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import type { ContextKey, RingKey } from '@/lib/panel-data'
 import { stepInward, waitingCount } from '@/lib/candidates'
 import { TIMING } from '@/lib/motion'
+import { playQuietSound } from '@/lib/quiet-sound'
 import { decodeShare } from '@/lib/share'
 import {
   CONTEXTS,
@@ -24,6 +25,7 @@ import {
 } from '@/lib/rings'
 import { cn } from '@/lib/utils'
 import { CandidatesPanel } from './candidates-panel'
+import { SoundToggle } from '@/components/sound-toggle'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { ContextSwitch } from './context-switch'
 import { Counter } from './counter'
@@ -85,6 +87,7 @@ export function PermissionScreen({ share = null }: { share?: string | null }) {
     const until = expiries[id] ? ` ${expiries[id].label}` : ''
     const where = ctx === context ? '' : ` in ${contextLabel(ctx)}`
     announce(`${entityName(ENTITIES.find((e) => e.id === id))} moved to ${RING_LABEL[ring]}${until}${where}.`)
+    playQuietSound('drop')
     if (ctx === context) {
       setMotion('drop')
       setLanded((l) => ({ ring, version: (l?.version ?? 0) + 1 }))
@@ -108,6 +111,7 @@ export function PermissionScreen({ share = null }: { share?: string | null }) {
     setPolicies(toast.before.policies)
     setExpiries(toast.before.expiries)
     setToast(null)
+    playQuietSound('undo')
   }
 
   function pickPerson(id: string) {
@@ -135,6 +139,7 @@ export function PermissionScreen({ share = null }: { share?: string | null }) {
             <div className="flex flex-wrap items-center justify-end gap-3">
               <CopyLinkButton context={context} policies={policies} />
               <ContextSwitch value={context} onChange={switchContext} />
+              <SoundToggle />
               <ThemeSwitch />
             </div>
             <p aria-live="polite" className="h-[18px] text-[13px] leading-[18px] tabular-nums text-body">
