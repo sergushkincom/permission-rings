@@ -532,6 +532,22 @@
   animation: slot-settle-flash 480ms ease-out;
 }
 
+/* Confirmed meetings fly from the card into the week. Reduced motion skips the trip. */
+.cal-land {
+  animation: cal-land 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cal-land {
+  from {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 /* The new theme grows from the switch. The old page stays underneath the circle. */
 :root::view-transition {
   pointer-events: none;
@@ -568,6 +584,7 @@
   .anim-slot-settle,
   .anim-slot-stripe,
   .anim-slot-check,
+  .cal-land,
   .undo-meter-fill,
   .wait-fill {
     animation: none;

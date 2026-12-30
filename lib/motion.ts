@@ -14,6 +14,7 @@ export const TIMING = {
   daysDelay: 720,
   travel: 450,
   travelStagger: 20,
+  fly: 560,
 }
 
 const QUERY = '(prefers-reduced-motion: reduce)'

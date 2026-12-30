@@ -15,6 +15,7 @@ import {
 import { StateLine } from './state-line'
 import { SlotCard } from './slot-card'
 import { AgentPlan, PlanChoice, type PlanRow } from './agent-plan'
+import { WeekCalendar } from './week-calendar'
 
 const RETRIES = ['once', 'twice'] as const
 const FALLBACKS = ['lukas', 'dana'] as const
@@ -126,6 +127,8 @@ export function LoopScreen() {
       </header>
 
       <StateLine {...outlook} />
+
+      <WeekCalendar slots={slots} />
 
       <section aria-label="Interviews in the loop">
         <ul className="flex flex-col gap-3">

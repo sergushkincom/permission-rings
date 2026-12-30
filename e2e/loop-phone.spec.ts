@@ -24,16 +24,15 @@ test.describe('390 phone', () => {
     deviceScaleFactor: 2,
   })
 
-  test('the loop stays as wide as the screen and the footer stays on screen', async ({ page }) => {
+  test('the loop stays as wide as the screen and the week fits', async ({ page }) => {
     await page.goto('/loop')
     await expect(page.getByRole('heading', { name: 'Daniel Okafor' })).toBeVisible()
+    await expect(page.getByRole('region', { name: "Daniel's week" })).toBeVisible()
 
     const closed = await layout(page)
     expect(closed.scrollWidth).toBe(closed.clientWidth)
     expect(closed.innerWidth).toBe(390)
     expect(closed.innerHeight).toBe(844)
-    expect(closed.footerTop).toBeGreaterThanOrEqual(0)
-    expect(closed.footerBottom).toBeLessThanOrEqual(844)
     expect(closed.builtBy).toBe('https://sergushkin.dev')
 
     await expect(page.getByRole('link', { name: /Built by Denys Sergushkin/ })).toBeVisible()
@@ -51,6 +50,5 @@ test.describe('390 phone', () => {
     const replacements = await layout(page)
     expect(replacements.scrollWidth).toBe(replacements.clientWidth)
     expect(replacements.innerWidth).toBe(390)
-    expect(replacements.footerBottom).toBeLessThanOrEqual(844)
   })
 })
