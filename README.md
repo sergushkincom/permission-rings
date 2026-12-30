@@ -41,6 +41,8 @@ that plan is a choice you can change.
 
 Both screens follow the system theme, with a System / Light / Dark switch in the header. The new theme spreads out from that switch, and the choice is remembered.
 
+Quiet sounds are off until you turn them on with the speaker in the rings header. A short click confirms a face landing on a ring, and a different short sound plays on Undo. The choice is remembered on the next visit. Nothing plays on load.
+
 ## The decision moment
 
 Most agent permission models are a switch: the assistant can act, or it can't. The
