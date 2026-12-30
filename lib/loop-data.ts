@@ -41,6 +41,8 @@ export type Slot = {
   approveAt?: TimeOption
   times: TimeOption[]
   replacements: Replacement[]
+  /** Where a declined slot still sits on the week, as a dashed hold. */
+  heldAt?: TimeOption
 }
 
 export const initialSlots: Slot[] = [
@@ -103,6 +105,7 @@ export const initialSlots: Slot[] = [
     earliestIfActed: 2,
     ifNothingChanges: 4,
     times: [],
+    heldAt: { day: 2, time: '11:30' },
     replacements: [
       { person: 'nadia', facts: ['4 coding interviews this month', 'In your open-hours ring'], day: 2, time: '11:30' },
       { person: 'tomas', facts: ['6 coding interviews this month', 'Can book over your focus'], day: 3, time: '09:00' },
