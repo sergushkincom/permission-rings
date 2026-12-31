@@ -1,17 +1,20 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { ThemeSwitch } from '@/components/theme-switch'
 import {
   NOW_LABEL,
   candidate,
-  initialSlots,
   loopOutlook,
   people,
   type Replacement,
   type Slot,
   type TimeOption,
 } from '@/lib/loop-data'
+import { listNames, slotsFor } from '@/lib/loop-rings'
+import { CONTEXTS, initialPolicies } from '@/lib/rings'
+import { SHARE_PARAM, decodeShare } from '@/lib/share'
 import { StateLine } from './state-line'
 import { SlotCard } from './slot-card'
 import { AgentPlan, PlanChoice, type PlanRow } from './agent-plan'
@@ -23,8 +26,11 @@ const HAND_BACK = ['you', 'Hannah Vogel'] as const
 
 const cycle = <T,>(list: readonly T[], current: T) => list[(list.indexOf(current) + 1) % list.length]
 
-export function LoopScreen() {
-  const [slots, setSlots] = useState<Slot[]>(initialSlots)
+export function LoopScreen({ share = null }: { share?: string | null }) {
+  const [shared] = useState(() => decodeShare(share))
+  const context = shared?.context ?? 'normal'
+  const week = CONTEXTS.find((c) => c.key === context)?.label ?? ''
+  const [slots, setSlots] = useState<Slot[]>(() => slotsFor(context, shared?.policies ?? initialPolicies()))
   const [retries, setRetries] = useState<(typeof RETRIES)[number]>('once')
   const [fallback, setFallback] = useState<(typeof FALLBACKS)[number]>('lukas')
   const [handBack, setHandBack] = useState<(typeof HAND_BACK)[number]>('you')
@@ -64,22 +70,24 @@ export function LoopScreen() {
 
   const hiringManager = slots.find((s) => s.id === 'hiring-manager')
   const coding = slots.find((s) => s.id === 'coding')
-  const waitingOnJonas = hiringManager?.state.kind === 'waiting'
+  const waitingFor = slots.flatMap((s) =>
+    s.state.kind === 'waiting' && s.person ? [people[s.person].name.split(' ')[0]] : [],
+  )
   const anythingOpen = outlook.confirmed < outlook.total
 
   const rows: PlanRow[] = []
-  if (waitingOnJonas) {
-    rows.push(
-      {
-        at: 'Thu 09:00',
-        text: (
-          <>
-            Asks Jonas again,{' '}
-            <PlanChoice value={retries} label="How often to ask" onCycle={() => setRetries(cycle(RETRIES, retries))} />.
-          </>
-        ),
-      },
-      {
+  if (waitingFor.length > 0) {
+    rows.push({
+      at: 'Thu 09:00',
+      text: (
+        <>
+          Asks {listNames(waitingFor)} again,{' '}
+          <PlanChoice value={retries} label="How often to ask" onCycle={() => setRetries(cycle(RETRIES, retries))} />.
+        </>
+      ),
+    })
+    if (hiringManager?.state.kind === 'waiting') {
+      rows.push({
         at: 'Thu 17:00',
         text: (
           <>
@@ -92,8 +100,8 @@ export function LoopScreen() {
             for the hiring manager slot.
           </>
         ),
-      },
-    )
+      })
+    }
   } else if (coding?.state.kind === 'declined') {
     rows.push({ at: 'Thu 09:00', text: 'Holds the coding slot open until you choose an interviewer.' })
   }
@@ -117,6 +125,15 @@ export function LoopScreen() {
         <div className="min-w-0">
           <h1 className="text-xl leading-7 font-semibold text-foreground">{candidate.name}</h1>
           <p className="text-[13px] leading-[18px] text-muted-foreground">{candidate.detail}</p>
+          <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[13px] leading-[18px] text-muted-foreground">
+            {week} rings
+            <Link
+              href={shared ? `/?${SHARE_PARAM}=${share}` : '/'}
+              className="relative rounded-sm font-medium text-settled underline-offset-4 after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[''] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled"
+            >
+              Change rings
+            </Link>
+          </p>
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-3 sm:shrink-0">
           <span className="max-w-full rounded-full border border-strong px-3 py-1 text-[13px] leading-[18px] text-foreground">

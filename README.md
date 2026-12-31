@@ -33,7 +33,9 @@ sets of rings. Switching context moves the faces and says what changed: *"6 peop
 moved out, 6.3 h of panel time protected."*
 
 A second screen, [`/loop`](https://permission-rings.sergushkin.dev/loop), shows what the
-scheduler does with those permissions: one candidate's four-interview loop, two slots
+scheduler does with those permissions. It reads the rings you set: move Jonas inward and his
+interview is booked, move Arjun to *Ask first* and his waits for you. As built, it is one
+candidate's four-interview loop, two slots
 booked, one waiting on someone who is out of office, one declined. The scheduler lays
 out its plan in time — *Thu 09:00 asks Jonas again · Thu 17:00 proposes someone else ·
 Fri 09:00 stops asking and hands the loop back to you* — and every underlined word in

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import { LoopScreen } from '@/components/loop/loop-screen'
+import { RingedLoopScreen } from '@/components/loop/ringed-loop-screen'
 
 export const metadata: Metadata = {
   title: 'Daniel Okafor · Onsite loop',
@@ -7,5 +9,9 @@ export const metadata: Metadata = {
 }
 
 export default function LoopPage() {
-  return <LoopScreen />
+  return (
+    <Suspense fallback={<LoopScreen key="" share={null} />}>
+      <RingedLoopScreen />
+    </Suspense>
+  )
 }

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import type { ContextKey, RingKey } from '@/lib/panel-data'
 import { stepInward, waitingCount } from '@/lib/candidates'
 import { TIMING } from '@/lib/motion'
-import { decodeShare } from '@/lib/share'
+import { SHARE_PARAM, decodeShare, shareParam } from '@/lib/share'
 import {
   CONTEXTS,
   ENTITIES,
@@ -120,7 +120,8 @@ export function PermissionScreen({ share = null }: { share?: string | null }) {
     setStarting(true)
     setToast(null)
     router.prefetch('/loop')
-    setTimeout(() => router.push('/loop'), 600)
+    const token = shareParam(context, policies)
+    setTimeout(() => router.push(token ? `/loop?${SHARE_PARAM}=${token}` : '/loop'), 600)
   }
 
   return (
