@@ -66,7 +66,7 @@ export const initialSlots: Slot[] = [
     name: 'Product sense',
     meta: '45 min · Product',
     person: 'ines',
-    state: { kind: 'confirmed', day: 2, time: '14:00', note: 'Booked Tue 11:04, over focus time', overFocus: true },
+    state: { kind: 'confirmed', day: 2, time: '14:00', note: 'Booked Tue 11:04, inside open hours' },
     earliestIfActed: 2,
     ifNothingChanges: 2,
     times: [
@@ -108,7 +108,7 @@ export const initialSlots: Slot[] = [
     heldAt: { day: 2, time: '11:30' },
     replacements: [
       { person: 'nadia', facts: ['4 coding interviews this month', 'In your open-hours ring'], day: 2, time: '11:30' },
-      { person: 'tomas', facts: ['6 coding interviews this month', 'Can book over your focus'], day: 3, time: '09:00' },
+      { person: 'tomas', facts: ['6 coding interviews this month', 'In your open-hours ring'], day: 3, time: '09:00' },
     ],
   },
 ]

@@ -126,15 +126,17 @@ export function SlotCard({ slot, onApprove, onBook, onChoose }: SlotCardProps) {
                 >
                   Approve for {person.name.split(' ')[0]}
                 </button>
-                <button
-                  type="button"
-                  className={actionClass}
-                  aria-expanded={panel === 'replacements'}
-                  aria-controls={panelId}
-                  onClick={() => toggle('replacements')}
-                >
-                  Pick someone else
-                </button>
+                {slot.replacements.length > 0 && (
+                  <button
+                    type="button"
+                    className={actionClass}
+                    aria-expanded={panel === 'replacements'}
+                    aria-controls={panelId}
+                    onClick={() => toggle('replacements')}
+                  >
+                    Pick someone else
+                  </button>
+                )}
                 <button
                   type="button"
                   className={actionClass}
