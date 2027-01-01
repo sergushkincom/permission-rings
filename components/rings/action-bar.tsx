@@ -14,8 +14,8 @@ export function ActionBar({ starting, onStart }: { starting: boolean; onStart: (
   const remove = (id: string) => setItems((list) => list.filter((r) => r.id !== id))
 
   return (
-    <section aria-label="Requests and loops" className="rounded-xl border border-border bg-card">
-      <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-2.5">
+    <section aria-label="Requests and loops" className="rounded-lg border border-border bg-card">
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2">
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
           <button
             type="button"
@@ -51,7 +51,7 @@ export function ActionBar({ starting, onStart }: { starting: boolean; onStart: (
           onClick={onStart}
           disabled={starting}
           aria-busy={starting}
-          className="grid h-9 shrink-0 items-center rounded-lg bg-primary px-4 text-sm leading-5 font-semibold text-primary-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled disabled:cursor-default"
+          className="grid h-8 shrink-0 items-center rounded-md bg-primary px-3 text-[13px] leading-5 font-semibold text-primary-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled disabled:cursor-default"
         >
           <span
             aria-hidden={starting}

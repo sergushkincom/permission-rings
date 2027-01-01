@@ -57,7 +57,7 @@ export function DetailPanel({
         {isPerson && <img src={`/faces/${entity.id}.webp`} alt="" className="size-10 shrink-0 rounded-full object-cover" />}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base leading-6 font-semibold text-foreground">{name}</h2>
+            <h2 className="font-serif text-xl leading-7 font-medium text-foreground">{name}</h2>
             {expiry && (
               <span className="inline-flex h-5 items-center rounded-full bg-chip px-2 text-xs leading-4 tabular-nums text-chip-foreground">
                 {expiry.label}

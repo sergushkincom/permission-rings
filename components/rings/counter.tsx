@@ -30,15 +30,15 @@ export function StatCaption({ text }: { text: string }) {
 
 export function Counter({ ring, label, value, caption, delay }: CounterProps) {
   return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <dt className="flex items-center gap-2 text-[13px] leading-[18px] font-medium text-secondary-foreground">
+    <div className="flex min-w-0 items-baseline gap-2 sm:flex-col sm:items-stretch sm:gap-0.5">
+      <dt className="flex items-center gap-1.5 whitespace-nowrap text-[11px] leading-4 font-medium text-secondary-foreground">
         <StateMark ring={ring} />
         {label}
       </dt>
-      <dd className="text-[32px] leading-9 font-semibold tabular-nums text-foreground">
+      <dd className="text-lg leading-6 font-semibold tabular-nums text-foreground sm:text-xl sm:leading-7">
         <RollingNumber value={value} delay={delay} />
       </dd>
-      <dd className="text-[13px] leading-[18px] font-normal tabular-nums text-muted-foreground">
+      <dd className="hidden text-[11px] leading-4 font-normal tabular-nums text-muted-foreground sm:block">
         <StatCaption text={caption} />
       </dd>
     </div>
