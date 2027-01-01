@@ -23,7 +23,7 @@ export function ContextSwitch({ value, onChange }: ContextSwitchProps) {
             onClick={() => onChange(c.key)}
             className={cn(
               'rounded-[6px] px-3 py-1 text-[13px] leading-[18px] transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled',
-              active ? 'bg-segment font-semibold text-foreground shadow-xs' : 'font-normal text-body hover:text-foreground',
+              active ? 'bg-segment font-semibold text-foreground' : 'font-normal text-body hover:text-foreground',
             )}
           >
             {c.label}

@@ -78,7 +78,7 @@ function EventChip({
         'absolute inset-x-px overflow-hidden rounded-md px-1 py-0.5 sm:inset-x-1 sm:px-2',
         declined
           ? 'border border-dashed border-alert/80 bg-alert-soft/70 text-alert-deep'
-          : 'border border-settled/20 bg-settled-soft text-foreground shadow-xs',
+          : 'border border-settled/20 bg-settled-soft text-foreground',
         flying ? 'opacity-0' : 'opacity-100',
         land && !flying ? 'cal-land' : '',
       ].join(' ')}
@@ -141,7 +141,7 @@ function FlightChip({ flight }: { flight: Flight }) {
     <div
       ref={node}
       aria-hidden="true"
-      className="pointer-events-none fixed top-0 left-0 z-40 overflow-hidden rounded-xl border border-settled/25 bg-card px-3 py-2 shadow-float"
+      className="pointer-events-none fixed top-0 left-0 z-40 overflow-hidden rounded-xl border border-settled/25 bg-card px-3 py-2"
     >
       <span aria-hidden="true" className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-settled" />
       <p className="truncate pl-1 text-[13px] leading-4 font-semibold tabular-nums text-foreground">
@@ -245,7 +245,7 @@ export function WeekCalendar({ slots }: WeekCalendarProps) {
   return (
     <section
       aria-labelledby="week-heading"
-      className="overflow-hidden rounded-xl border border-hairline bg-card shadow-xs"
+      className="overflow-hidden border-y border-hairline bg-card"
     >
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b border-hairline px-4 py-3 sm:px-5">
         <div>
@@ -284,7 +284,7 @@ export function WeekCalendar({ slots }: WeekCalendarProps) {
                 className={`min-w-0 px-0.5 pb-2 text-center sm:px-1 ${nextWeek ? 'border-l border-dashed border-hairline' : ''}`}
               >
                 <p
-                  className={`text-[10px] leading-3 font-medium tracking-wide uppercase sm:text-[11px] sm:leading-4 ${
+                  className={`text-[10px] leading-3 font-medium sm:text-[11px] sm:leading-4 ${
                     today ? 'text-settled' : 'text-muted-foreground'
                   }`}
                 >

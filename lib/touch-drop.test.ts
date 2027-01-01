@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { OUTSIDE_RADIUS, RING_RADIUS } from './rings'
+import { CENTER, FIELD, OUTSIDE_RADIUS, RING_RADIUS } from './rings'
 import {
   MAX_HIT_SLOP,
   MIN_TOUCH_PX,
@@ -76,12 +76,12 @@ describe('outside capture', () => {
 
 describe('preview chip', () => {
   it('keeps the label inside the field and shifts it off the left and right edges', () => {
-    assert.equal(chipAnchor(284, 40).align, 'center')
+    assert.equal(chipAnchor(CENTER, 40).align, 'center')
     assert.equal(chipAnchor(20, 40).align, 'start')
-    assert.equal(chipAnchor(540, 40).align, 'end')
+    assert.equal(chipAnchor(FIELD - 28, 40).align, 'end')
     assert.equal(chipAnchor(-30, -10).x, 8)
     assert.equal(chipAnchor(-30, -10).y, 8)
-    assert.equal(chipAnchor(900, 900).x, 568 - 8)
+    assert.equal(chipAnchor(900, 900).x, FIELD - 8)
   })
 
   it('sits toward the hub only when the outward chip would leave the viewport', () => {

@@ -45,27 +45,30 @@ export function Outcome({ days, delay, duration }: OutcomeProps) {
   const timing = { animationDelay: `${delay}ms` }
 
   return (
-    <div className="flex min-w-0 flex-col gap-1 sm:-ml-2.5 sm:border-l sm:border-hairline sm:pl-2.5">
-      <dt className="text-[13px] leading-[18px] font-medium text-secondary-foreground">A four-person loop schedules in</dt>
-      <dd className="flex items-baseline gap-1.5">
+    <div className="flex min-w-0 items-baseline gap-2 sm:-ml-2 sm:flex-col sm:items-stretch sm:gap-0.5 sm:border-l sm:border-hairline sm:pl-3">
+      <dt className="whitespace-nowrap text-[11px] leading-4 font-medium text-secondary-foreground">
+        <span className="sm:hidden">Loop in</span>
+        <span className="hidden sm:inline">A four-person loop schedules in</span>
+      </dt>
+      <dd className="flex items-baseline gap-1">
         <span className="sr-only">{`${days.toFixed(1)} days`}</span>
         <span
           key={change?.direction === 'better' ? `lift-${change.id}` : 'still'}
           aria-hidden="true"
-          className={`text-[32px] leading-9 font-semibold tabular-nums text-foreground ${
+          className={`text-lg leading-6 font-semibold tabular-nums text-foreground sm:text-xl sm:leading-7 ${
             change?.direction === 'better' ? 'anim-lift' : ''
           }`}
           style={timing}
         >
           {shown.toFixed(1)}
         </span>
-        <span aria-hidden="true" className="text-base leading-6 font-normal text-muted-foreground">
+        <span aria-hidden="true" className="text-xs leading-4 font-normal text-muted-foreground">
           days
         </span>
       </dd>
       <dd
         key={`caption-${change?.id ?? 0}`}
-        className={`text-[13px] leading-[18px] font-normal text-muted-foreground ${
+        className={`hidden text-[11px] leading-4 font-normal text-muted-foreground sm:block ${
           change ? (change.direction === 'better' ? 'anim-caption-better' : 'anim-caption-worse') : ''
         }`}
         style={timing}

@@ -267,7 +267,7 @@ export function UndoBar({ toast, onUndo, onExpire }: UndoBarProps) {
           onFocus={onFocus}
           onBlur={onBlur}
           className={cn(
-            'undo-shell anim-undo-in pointer-events-auto relative h-11 max-w-full shrink-0 overflow-clip rounded-lg bg-tooltip text-[13px] leading-[18px] text-white shadow-float',
+            'undo-shell anim-undo-in pointer-events-auto relative h-11 max-w-full shrink-0 overflow-clip rounded-lg border border-hairline bg-tooltip text-[13px] leading-[18px] text-white',
             leavingId === toast.id && 'anim-undo-out',
             paused && 'undo-paused',
           )}
