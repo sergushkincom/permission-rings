@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   title,
   description,
   metadataBase: new URL('https://permission-rings.sergushkin.dev'),
+  alternates: { canonical: './' },
   openGraph: {
     title,
     description: shareDescription,
