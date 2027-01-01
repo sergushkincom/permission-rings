@@ -18,11 +18,11 @@ import {
   OUTSIDE_RINGS,
   PERSON_RINGS,
   RING_LABEL,
-  RING_LABEL_ANGLE,
   RING_RADIUS,
   entityRadius,
   initials,
   polar,
+  tally,
   type Entity,
   type Expiry,
   type Policies,
@@ -31,6 +31,7 @@ import { EASE_SETTLE, TIMING, useReducedMotion } from '@/lib/motion'
 import { PERSON_DROP, faceHitSlop, heldRing, outsideTarget } from '@/lib/touch-drop'
 import { cn } from '@/lib/utils'
 import { DropPreview } from './drop-preview'
+import { RingArcLabel } from './ring-arc-label'
 
 const TOOLTIP_HEIGHT = 28
 const TOOLTIP_INSET = 8
@@ -67,10 +68,16 @@ const BORDER: Record<RingKey, string> = {
   none: 'border-strong',
 }
 
-const LABEL_TONE: Record<'any' | 'hours' | 'ask', string> = {
-  any: 'text-settled-deep',
-  hours: 'text-muted-foreground',
-  ask: 'text-alert-deep',
+const LABEL_FILL: Record<'any' | 'hours' | 'ask', string> = {
+  any: 'var(--settled-deep)',
+  hours: 'var(--muted-foreground)',
+  ask: 'var(--alert-deep)',
+}
+
+const LABEL_RADIUS: Record<'any' | 'hours' | 'ask', number> = {
+  any: 148,
+  hours: 212,
+  ask: 256,
 }
 
 type DragState = { id: string; x: number; y: number; ring: RingKey; valid: boolean }
@@ -356,6 +363,7 @@ export function RingField({
 
   const draggedEntity = drag ? ENTITIES.find((e) => e.id === drag.id) : undefined
   const highlightRing = drag && (draggedEntity?.kind === 'person' || !drag.valid) ? drag.ring : null
+  const counts = tally(policies, context)
 
   const hovered = tip && !drag ? ENTITIES.find((e) => e.id === tip.id) : undefined
   const hoveredPos = hovered ? polar(hovered.angle, entityRadius(hovered, policies[hovered.id][context])) : null
@@ -419,27 +427,38 @@ export function RingField({
             style={{ animationDuration: `${TIMING.ringFlash}ms` }}
           />
         )}
+        <RingArcLabel
+          id="ring-label-any"
+          radius={LABEL_RADIUS.any}
+          text={`${RING_LABEL.any} · ${counts.anyCount}`}
+          fill={LABEL_FILL.any}
+          fontSize={10}
+        />
+        <RingArcLabel
+          id="ring-label-hours"
+          radius={LABEL_RADIUS.hours}
+          text={`${RING_LABEL.hours} · ${counts.hoursCount}`}
+          fill={LABEL_FILL.hours}
+          fontSize={10}
+        />
+        <RingArcLabel
+          id="ring-label-ask"
+          radius={LABEL_RADIUS.ask}
+          text={`${RING_LABEL.ask} · ${counts.askCount}`}
+          fill={LABEL_FILL.ask}
+          fontSize={10}
+        />
       </svg>
 
-      {CIRCLES.map(({ ring }) => {
-        const p = polar(RING_LABEL_ANGLE, RING_RADIUS[ring] + 10)
-        return (
-          <span
-            key={ring}
-            className={cn(
-              'pointer-events-none absolute -translate-x-full whitespace-nowrap bg-card px-1 text-[11px] leading-4 font-semibold tracking-[0.06em] uppercase',
-              LABEL_TONE[ring],
-            )}
-            style={{ left: p.x, top: p.y }}
-          >
-            {RING_LABEL[ring]}
-          </span>
-        )
-      })}
+      <ul className="sr-only">
+        <li>{`${RING_LABEL.any}, ${counts.anyCount}`}</li>
+        <li>{`${RING_LABEL.hours}, ${counts.hoursCount}`}</li>
+        <li>{`${RING_LABEL.ask}, ${counts.askCount}`}</li>
+      </ul>
 
       <span
-        className="pointer-events-none absolute -translate-x-full -translate-y-1/2 whitespace-nowrap text-[13px] leading-[18px] text-muted-foreground"
-        style={{ left: CENTER + 56, top: CENTER + 272 }}
+        className="pointer-events-none absolute -translate-x-1/2 whitespace-nowrap text-[12px] leading-4 text-muted-foreground"
+        style={{ left: CENTER, top: CENTER + 268 }}
       >
         Outside the company
       </span>
@@ -569,7 +588,7 @@ export function RingField({
               selected && isCandidates && 'outline-2 outline-offset-2 outline-alert',
               lit && 'outline-2 outline-offset-2 outline-settled',
               landing && 'anim-face-land',
-              isDragging ? 'z-30 shadow-float' : landing ? 'z-30' : tip?.id === entity.id || lit ? 'z-20' : 'z-10',
+              isDragging ? 'z-30' : landing ? 'z-30' : tip?.id === entity.id || lit ? 'z-20' : 'z-10',
             )}
             style={{
               ...faceStyle(entity.size, pos, scaled, dimmed, isDragging, landing, stagger, index),
@@ -624,7 +643,7 @@ export function RingField({
           id={`tip-${hovered.id}`}
           role="tooltip"
           className={cn(
-            'anim-tooltip pointer-events-none absolute z-40 rounded-[6px] bg-tooltip px-2 py-1.5 text-xs text-white tabular-nums shadow-float',
+            'anim-tooltip pointer-events-none absolute z-40 rounded-[6px] border border-hairline bg-tooltip px-2 py-1.5 text-xs text-white tabular-nums',
             tooltipBelow ? 'translate-y-0' : '-translate-y-full',
             tooltipAlign === 'center' && '-translate-x-1/2',
             tooltipAlign === 'end' && '-translate-x-full',

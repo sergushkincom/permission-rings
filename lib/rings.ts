@@ -9,7 +9,8 @@ import {
   type Sector,
 } from './panel-data'
 
-export const FIELD_PADDING = 40
+// Extra room so outside faces, curved ring labels, and the dial ticks stay inside the field.
+export const FIELD_PADDING = 72
 export const FIELD = 2 * (244 + FIELD_PADDING)
 export const CENTER = FIELD / 2
 

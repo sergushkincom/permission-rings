@@ -195,7 +195,7 @@ export function DropPreview({ angle, size, kind, ring, valid, name }: DropPrevie
         data-drop-label
         data-drop-side={hub ? 'hub' : 'out'}
         aria-hidden="true"
-        className="drop-label pointer-events-none absolute z-40 flex items-center gap-1.5 rounded-md bg-tooltip px-2 py-1 text-white shadow-float"
+        className="drop-label pointer-events-none absolute z-40 flex items-center gap-1.5 rounded-md border border-hairline bg-tooltip px-2 py-1 text-white"
         style={{
           left: chip.x,
           top: chip.y,
@@ -203,7 +203,7 @@ export function DropPreview({ angle, size, kind, ring, valid, name }: DropPrevie
         }}
       >
         <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full" style={{ background: color }} />
-        <span className="text-[11px] leading-4 font-semibold tracking-[0.06em] whitespace-nowrap uppercase">{title}</span>
+        <span className="text-[12px] leading-4 font-medium whitespace-nowrap">{title}</span>
       </div>
     </>
   )
