@@ -125,11 +125,11 @@ export function PermissionScreen({ share = null }: { share?: string | null }) {
   }
 
   return (
-    <main className="flex-1 bg-canvas px-4 pt-6 pb-24 sm:px-8 sm:pt-8 text-sm leading-5 text-body">
-      <div className="mx-auto flex max-w-[1120px] flex-col gap-3">
+    <main className="flex-1 bg-canvas px-4 pt-8 pb-24 sm:px-8 sm:pt-10 text-sm leading-5 text-body">
+      <div className="mx-auto flex max-w-[1120px] flex-col gap-6">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <h1 className="font-serif text-[28px] leading-8 font-medium tracking-[-0.02em] text-balance text-foreground sm:text-[32px] sm:leading-9">
+            <h1 className="text-[28px] leading-8 font-semibold tracking-[-0.03em] text-balance text-foreground sm:text-[32px] sm:leading-9">
               Who the scheduler can book
             </h1>
             <p className="text-[13px] leading-[18px] text-muted-foreground">Each face sized by interview hours a week</p>
@@ -151,7 +151,7 @@ export function PermissionScreen({ share = null }: { share?: string | null }) {
           </div>
         </header>
 
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-border bg-card px-3 py-2.5 sm:grid-cols-4 sm:gap-4 sm:px-4">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-y border-hairline py-4 sm:grid-cols-4 sm:gap-8">
           <Counter
             ring="any"
             label="Books over focus"
@@ -182,11 +182,11 @@ export function PermissionScreen({ share = null }: { share?: string | null }) {
 
         <ActionBar starting={starting} onStart={start} />
 
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">
           <section
             aria-label="Booking permission rings"
             className={cn(
-              'flex w-full justify-center rounded-xl border border-border bg-card px-2 py-2 touch-none transition-opacity duration-300 lg:min-w-0 lg:flex-1',
+              'flex w-full justify-center touch-none transition-opacity duration-300 lg:min-w-0 lg:flex-1',
               starting && 'opacity-50',
             )}
           >
@@ -209,7 +209,7 @@ export function PermissionScreen({ share = null }: { share?: string | null }) {
 
           <aside
             aria-label={candidatesSelected ? 'Candidates in flight' : 'Selected person'}
-            className="min-w-0 rounded-xl border border-border bg-card px-4 py-4 lg:sticky lg:top-4 lg:w-[340px] lg:shrink-0 lg:self-start"
+            className="min-w-0 border-t border-hairline pt-5 lg:sticky lg:top-6 lg:w-[320px] lg:shrink-0 lg:self-start lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8"
           >
             {candidatesSelected ? (
               <CandidatesPanel

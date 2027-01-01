@@ -6,7 +6,7 @@ export function AgentPlan({ rows, editable }: { rows: PlanRow[]; editable: boole
   return (
     <section
       aria-labelledby="plan-heading"
-      className="rounded-xl border border-hairline bg-card px-4 py-4 shadow-xs sm:px-5"
+      className="border-t border-hairline px-0 py-4 sm:px-0"
     >
       <h2 id="plan-heading" className="text-sm leading-5 font-semibold text-foreground">
         What the scheduler does next

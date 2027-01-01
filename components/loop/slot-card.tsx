@@ -47,7 +47,7 @@ export function SlotCard({ slot, onApprove, onBook, onChoose }: SlotCardProps) {
   return (
     <li
       data-slot-card={slot.id}
-      className={`flex overflow-hidden rounded-xl border border-hairline bg-card shadow-xs${showSettle ? ' anim-slot-settle' : ''}`}
+      className={`flex overflow-hidden border-b border-hairline bg-card${showSettle ? ' anim-slot-settle' : ''}`}
     >
       <div aria-hidden="true" className={`relative w-1 shrink-0 ${showSettle ? BAR[settledFrom] : BAR[state.kind]}`}>
         {showSettle && <span className="anim-slot-stripe absolute inset-0 bg-settled" />}

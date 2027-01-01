@@ -13,9 +13,9 @@ export function LegendPanel({ temporary, selfSet }: LegendPanelProps) {
   ].filter((m) => m.count > 0)
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="font-serif text-lg leading-6 text-foreground">A face, up close</h2>
+      <h2 className="text-base leading-6 font-semibold text-foreground">Selected person</h2>
       <p className="text-[13px] leading-[18px] text-muted-foreground">
-        Select someone on the dial to see their hours, meetings, and when the scheduler may book them.
+        Select someone on the rings to see their hours, meetings, and when the scheduler may book them.
       </p>
       {markers.length > 0 && (
         <ul className="flex flex-col border-t border-hairline pt-2">

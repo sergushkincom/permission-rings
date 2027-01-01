@@ -31,7 +31,7 @@ import { EASE_SETTLE, TIMING, useReducedMotion } from '@/lib/motion'
 import { PERSON_DROP, faceHitSlop, heldRing, outsideTarget } from '@/lib/touch-drop'
 import { cn } from '@/lib/utils'
 import { DropPreview } from './drop-preview'
-import { DialTicks, RingArcLabel } from './ring-arc-label'
+import { RingArcLabel } from './ring-arc-label'
 
 const TOOLTIP_HEIGHT = 28
 const TOOLTIP_INSET = 8
@@ -394,8 +394,6 @@ export function RingField({
         className="pointer-events-none absolute inset-0"
         aria-hidden="true"
       >
-        <circle cx={CENTER} cy={CENTER} r={286} fill="var(--card)" />
-        <DialTicks />
         {CIRCLES.map(({ ring, color, width, opacity }) => {
           const highlighted = highlightRing === ring
           return (
@@ -459,7 +457,7 @@ export function RingField({
       </ul>
 
       <span
-        className="pointer-events-none absolute -translate-x-1/2 whitespace-nowrap text-[11px] leading-4 tracking-[0.08em] text-muted-foreground uppercase"
+        className="pointer-events-none absolute -translate-x-1/2 whitespace-nowrap text-[12px] leading-4 text-muted-foreground"
         style={{ left: CENTER, top: CENTER + 268 }}
       >
         Outside the company
@@ -590,7 +588,7 @@ export function RingField({
               selected && isCandidates && 'outline-2 outline-offset-2 outline-alert',
               lit && 'outline-2 outline-offset-2 outline-settled',
               landing && 'anim-face-land',
-              isDragging ? 'z-30 shadow-float' : landing ? 'z-30' : tip?.id === entity.id || lit ? 'z-20' : 'z-10',
+              isDragging ? 'z-30' : landing ? 'z-30' : tip?.id === entity.id || lit ? 'z-20' : 'z-10',
             )}
             style={{
               ...faceStyle(entity.size, pos, scaled, dimmed, isDragging, landing, stagger, index),
@@ -645,7 +643,7 @@ export function RingField({
           id={`tip-${hovered.id}`}
           role="tooltip"
           className={cn(
-            'anim-tooltip pointer-events-none absolute z-40 rounded-[6px] bg-tooltip px-2 py-1.5 text-xs text-white tabular-nums shadow-float',
+            'anim-tooltip pointer-events-none absolute z-40 rounded-[6px] border border-hairline bg-tooltip px-2 py-1.5 text-xs text-white tabular-nums',
             tooltipBelow ? 'translate-y-0' : '-translate-y-full',
             tooltipAlign === 'center' && '-translate-x-1/2',
             tooltipAlign === 'end' && '-translate-x-full',
