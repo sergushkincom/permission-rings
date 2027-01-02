@@ -42,7 +42,7 @@ export function ThemeSwitch({ className }: { className?: string }) {
               })
             }}
             className={cn(
-              'group relative grid size-[22px] pointer-coarse:size-8 place-items-center rounded-[6px] transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled',
+              'group relative grid size-6 pointer-coarse:size-8 place-items-center rounded-[6px] transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-settled',
               active ? 'bg-segment text-foreground' : 'text-muted-foreground hover:text-foreground',
             )}
           >

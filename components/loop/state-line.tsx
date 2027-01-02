@@ -32,7 +32,7 @@ export function StateLine({ confirmed, total, earliest, ifNothing }: StateLinePr
         />
       </p>
       {complete ? (
-        <p className={daysPast > 0 ? 'font-medium text-alert' : 'text-muted-foreground'}>
+        <p className={daysPast > 0 ? 'font-medium text-alert-deep' : 'text-muted-foreground'}>
           {daysPast > 0 ? `Lands after the Fri 14 Nov target.` : 'Inside the Fri 14 Nov target.'}
         </p>
       ) : (
@@ -41,7 +41,7 @@ export function StateLine({ confirmed, total, earliest, ifNothing }: StateLinePr
           rank={ifNothing}
           before="If nothing changes, "
           after="."
-          className="font-medium text-alert"
+          className="font-medium text-alert-deep"
         />
       )}
     </div>

@@ -292,7 +292,7 @@ export function WeekCalendar({ slots }: WeekCalendarProps) {
                 </p>
                 <p
                   className={`mx-auto mt-0.5 grid size-6 place-items-center rounded-full text-[12px] leading-4 font-semibold tabular-nums sm:size-7 sm:text-[13px] ${
-                    today ? 'bg-settled text-primary-foreground' : 'text-foreground'
+                    today ? 'bg-settled text-primary-foreground dark:text-background' : 'text-foreground'
                   }`}
                 >
                   {parts.date}
